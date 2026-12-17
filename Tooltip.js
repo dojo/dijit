@@ -3,7 +3,9 @@ define([
 	"dojo/_base/declare", // declare
 	"dojo/_base/fx", // fx.fadeIn fx.fadeOut
 	"dojo/dom", // dom.byId
+	"dojo/dom-attr", // domAttr.set
 	"dojo/dom-class", // domClass.add
+	"dojo/dom-construct", // domConstruct.empty
 	"dojo/dom-geometry", // domGeometry.position
 	"dojo/dom-style", // domStyle.set, domStyle.get
 	"dojo/_base/lang", // lang.hitch lang.isArrayLike
@@ -17,7 +19,7 @@ define([
 	"./BackgroundIframe",
 	"dojo/text!./templates/Tooltip.html",
 	"./main"		// sets dijit.showTooltip etc. for back-compat
-], function(array, declare, fx, dom, domClass, domGeometry, domStyle, lang, mouse, on, has,
+], function(array, declare, fx, dom, domAttr, domClass, domConstruct, domGeometry, domStyle, lang, mouse, on, has,
 			manager, place, _Widget, _TemplatedMixin, BackgroundIframe, template, dijit){
 
 	// module:
@@ -86,7 +88,7 @@ define([
 				this._onDeck=arguments;
 				return;
 			}
-			this.containerNode.innerHTML=innerHTML;
+			domAttr.set(this.containerNode, "innerHTML", innerHTML);
 
 			if(textDir){
 				this.set("textDir", textDir);
@@ -230,7 +232,7 @@ define([
 			//		protected
 
 			this.domNode.style.cssText="";	// to position offscreen again
-			this.containerNode.innerHTML="";
+			domConstruct.empty(this.containerNode);
 			if(this._onDeck){
 				// a show request has been queued up; do it now
 				this.show.apply(this, this._onDeck);

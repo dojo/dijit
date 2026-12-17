@@ -532,7 +532,7 @@ define([
 						// like for instance if domNode is a UL and we try append a DIV
 						var errMess = this.onContentError(e);
 						try{
-							this.containerNode.innerHTML = errMess;
+							domAttr.set(this.containerNode, "innerHTML", errMess);
 						}catch(e){
 							console.error('Fatal ' + this.id + ' could not change content due to ' + e.message, e);
 						}

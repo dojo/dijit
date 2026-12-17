@@ -172,7 +172,7 @@ define([
 			// tags:
 			//		private
 			var fromIso = stamp.fromISOString;
-			this.domNode.innerHTML = "";
+			domConstruct.empty(this.domNode);
 			this._clickableIncrementDate = fromIso(this.clickableIncrement);
 			this._visibleIncrementDate = fromIso(this.visibleIncrement);
 			// get the value of the increments to find out how many divs to create

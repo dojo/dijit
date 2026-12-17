@@ -1,8 +1,9 @@
 define([
 	"dojo/_base/declare", // declare
+	"dojo/dom-attr", // domAttr.set
 	"../_Widget",
 	"../_TemplatedMixin"
-], function(declare, _Widget, _TemplatedMixin){
+], function(declare, domAttr, _Widget, _TemplatedMixin){
 
 	// module:
 	//		dijit/form/HorizontalRule
@@ -61,7 +62,7 @@ define([
 					innerHTML += this._genHTML(0, this.count - 1);
 				}
 			}
-			this.domNode.innerHTML = innerHTML;
+			domAttr.set(this.domNode, "innerHTML", innerHTML);
 		}
 	});
 });

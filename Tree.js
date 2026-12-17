@@ -6,6 +6,7 @@ define([
 	"dojo/Deferred", // Deferred
 	"dojo/promise/all",
 	"dojo/dom", // dom.isDescendant
+	"dojo/dom-attr", // domAttr.set
 	"dojo/dom-class", // domClass.add domClass.remove domClass.replace domClass.toggle
 	"dojo/dom-geometry", // domGeometry.setMarginBox domGeometry.position
 	"dojo/dom-style", // domStyle.set
@@ -36,7 +37,7 @@ define([
 	"./tree/_dndSelector",
 	"dojo/query!css2"	// needed when on.selector() used with a string for the selector
 ], function(array, aspect, cookie, declare, Deferred, all,
-			dom, domClass, domGeometry, domStyle, createError, fxUtils, has, kernel, keys, lang, on, topic, touch, when,
+			dom, domAttr, domClass, domGeometry, domStyle, createError, fxUtils, has, kernel, keys, lang, on, topic, touch, when,
 			a11yclick, focus, registry, manager, _Widget, _TemplatedMixin, _Container, _Contained, _CssStateMixin, _KeyNavMixin,
 			treeNodeTemplate, treeTemplate, TreeStoreModel, ForestStoreModel, _dndSelector){
 
@@ -78,8 +79,11 @@ define([
 		//		Text of this tree node
 		label: "",
 		_setLabelAttr: function(val){
-			this.labelNode[this.labelType == "html" ? "innerHTML" : "innerText" in this.labelNode ?
-				"innerText" : "textContent"] = val;
+			if(this.labelType == "html"){
+				domAttr.set(this.labelNode, "innerHTML", val);
+			}else{
+				this.labelNode["innerText" in this.labelNode ? "innerText" : "textContent"] = val;
+			}
 			this._set("label", val);
 			if(has("dojo-bidi")){
 				this.applyTextDir(this.labelNode);
@@ -243,7 +247,7 @@ define([
 			domClass.replace(this.expandoNode, styles[idx], styles);
 
 			// provide a non-image based indicator for images-off mode
-			this.expandoNodeText.innerHTML = _a11yStates[idx];
+			domAttr.set(this.expandoNodeText, "innerHTML", _a11yStates[idx]);
 
 		},
 
