@@ -41,8 +41,9 @@ define([
 						+ "z-index: -1; filter:Alpha(Opacity=\"0\");'>";
 					iframe = document.createElement(html);
 				}else{
+					// No src: an iframe without one shows an empty about:blank document, while a javascript: URL
+					// is blocked on pages whose Content Security Policy doesn't allow inline script.
 					iframe = domConstruct.create("iframe");
-					iframe.src = 'javascript:""';
 					iframe.className = "dijitBackgroundIframe";
 					iframe.setAttribute("role", "presentation");
 					domStyle.set(iframe, "opacity", 0.1);

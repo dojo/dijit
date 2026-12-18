@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html>
+<head>
+	<meta charset="utf-8">
+	<!-- The page has a Content Security Policy without 'unsafe-inline', so it doesn't allow javascript: URLs.
+		The nonce lets the inline scripts below run and 'strict-dynamic' lets the loader add its scripts. -->
+	<meta http-equiv="Content-Security-Policy" content="script-src 'nonce-dijit-test' 'strict-dynamic'">
+	<title>BackgroundIframe on a page with a Content Security Policy</title>
+	<script nonce="dijit-test">
+		var cspViolations = [];
+		document.addEventListener("securitypolicyviolation", function(e){
+			cspViolations.push(e.violatedDirective + ": " + e.blockedURI + " " + (e.sample || ""));
+		});
+		var dojoConfig = {
+			async: true,
+			locale: "en-us",
+			// create background iframes in every browser, not only IE
+			has: { "config-bgIframe": true, "csp-restrictions": true }
+		};
+	</script>
+	<script nonce="dijit-test" src="../../dojo/dojo.js"></script>
+	<script nonce="dijit-test">
+		require([
+			"doh/runner", "dojo/dom-construct", "dijit/BackgroundIframe", "dojo/domReady!"
+		], function(doh, domConstruct, BackgroundIframe){
+			doh.register("BackgroundIframe", [
+				{
+					name: "noCspViolation",
+					timeout: 5000,
+					runTest: function(){
+						var d = new doh.Deferred(),
+							node = domConstruct.create("div", { id: "bgIframeTest", style: "position: relative; width: 100px; height: 50px;" }, document.body),
+							bg = new BackgroundIframe(node);
+						doh.t(bg.iframe, "background iframe created");
+						doh.is(node, bg.iframe.parentNode);
+						// violations are reported asynchronously
+						setTimeout(d.getTestCallback(function(){
+							doh.is([], cspViolations);
+							doh.f(/^javascript:/i.test(bg.iframe.getAttribute("src") || ""), "src: " + bg.iframe.getAttribute("src"));
+							bg.destroy();
+						}), 500);
+						return d;
+					}
+				}
+			]);
+			doh.run();
+		});
+	</script>
+</head>
+<body class="claro">
+</body>
+</html>
