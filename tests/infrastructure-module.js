@@ -47,5 +47,6 @@ define(["doh/main", "require", "dojo/sniff"], function(doh, require, has){
 	if(test_robot){
 		doh.register("robot.BgIframe", require.toUrl("./robot/BgIframe.html"), 999999);
 	}
+	doh.register("BackgroundIframe-csp", require.toUrl("./BackgroundIframe-csp.html"), 999999);
 
 });
