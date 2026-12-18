@@ -317,6 +317,34 @@
 					return d;
 				},
 
+				function treeTextLabel(){
+					// plain-text labels are set with innerText/textContent, which Trusted Types allows
+					var t, d = new doh.Deferred(), start = trustedTypesViolations.length;
+					var store = new Memory({
+						data: [
+							{ id: "root", name: "<b>root</b>" },
+							{ id: "child", name: "child", parent: "root" }
+						],
+						getChildren: function(object){
+							return this.query({ parent: object.id });
+						}
+					});
+					check(function(){
+						t = new Tree({
+							model: new ObjectStoreModel({ store: store, query: { id: "root" } })
+						}, place());
+						t.startup();
+					});
+					t.onLoadDeferred.then(d.getTestCallback(function(){
+						doh.is([], trustedTypesViolations.slice(start), "HTML written without the policy");
+						doh.is("<b>root</b>", t.rootNode.labelNode.textContent);
+						doh.is(0, t.rootNode.labelNode.getElementsByTagName("b").length);
+						doh.f(policyInput.indexOf("<b>root</b>") >= 0, "the text label was not written as HTML");
+						t.destroy();
+					}));
+					return d;
+				},
+
 				function accordionContainer(){
 					var a;
 					check(function(){
