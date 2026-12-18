@@ -29,8 +29,8 @@ define([
 			this.inherited(arguments);
 
 			// fill in template with i18n messages
-			this.previousButton.innerHTML = this._messages["previousMessage"];
-			this.nextButton.innerHTML = this._messages["nextMessage"];
+			domAttr.set(this.previousButton, "innerHTML", this._messages["previousMessage"]);
+			domAttr.set(this.nextButton, "innerHTML", this._messages["nextMessage"]);
 		},
 
 		_setValueAttr: function(/*Object*/ value){
@@ -81,7 +81,7 @@ define([
 			var menuitem = this._createMenuItem();
 			var labelObject = labelFunc(item);
 			if(labelObject.html){
-				menuitem.innerHTML = labelObject.label;
+				domAttr.set(menuitem, "innerHTML", labelObject.label);
 			}else{
 				menuitem.appendChild(
 					menuitem.ownerDocument.createTextNode(labelObject.label)
@@ -89,7 +89,7 @@ define([
 			}
 			// #3250: in blank options, assign a normal height
 			if(menuitem.innerHTML == ""){
-				menuitem.innerHTML = "&#160;";	// &nbsp;
+				domAttr.set(menuitem, "innerHTML", "&#160;");	// &nbsp;
 			}
 
 			return menuitem;

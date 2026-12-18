@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html>
+<head>
+	<meta charset="utf-8">
+	<!-- The page enforces Trusted Types. dijit-test is the policy that dojoConfig gives to Dojo; its
+		createHTML() records what it gets. The default policy is there for the test harness: its
+		createScript() lets DOH evaluate code, and its createHTML() records every string that reaches an
+		HTML sink without going through dijit-test, then blocks it. The page doesn't use boilerplate.js,
+		because document.write() is a sink too. -->
+	<meta http-equiv="Content-Security-Policy" content="require-trusted-types-for 'script'; trusted-types dijit-test default">
+	<title>Widgets on a page that enforces Trusted Types</title>
+	<script>
+		var trustedTypesViolations = [],
+			policyInput = [];
+		var dojoConfig = {
+			async: true,
+			isDebug: true,
+			locale: "en-us",
+			has: { "csp-restrictions": true }
+		};
+		if(typeof trustedTypes !== "undefined"){
+			trustedTypes.createPolicy("default", {
+				createHTML: function(html, type, sink){
+					trustedTypesViolations.push(sink + ": " + html);
+					return null;
+				},
+				createScriptURL: function(url, type, sink){
+					trustedTypesViolations.push(sink + ": " + url);
+					return null;
+				},
+				createScript: function(script){
+					return script;
+				}
+			});
+			dojoConfig.trustedTypesPolicy = trustedTypes.createPolicy("dijit-test", {
+				createHTML: function(html){
+					policyInput.push(html);
+					return html;
+				},
+				createScriptURL: function(url){
+					return url;
+				}
+			});
+		}
+	</script>
+	<script src="../../dojo/dojo.js"></script>
+	<script>
+		require([
+			"doh/runner",
+			"dojo/_base/declare", "dojo/dom-construct", "dojo/has",
+			"dojo/store/Memory",
+			"dijit/_WidgetBase", "dijit/_TemplatedMixin",
+			"dijit/Tooltip", "dijit/Dialog", "dijit/TitlePane",
+			"dijit/Menu", "dijit/MenuItem",
+			"dijit/form/Button", "dijit/form/Select", "dijit/form/ComboBox", "dijit/form/TextBox",
+			"dijit/form/HorizontalRule",
+			"dijit/InlineEditBox", "dijit/ProgressBar", "dijit/Calendar", "dijit/CalendarLite", "dijit/_TimePicker",
+			"dijit/Tree", "dijit/tree/ObjectStoreModel",
+			"dijit/layout/AccordionContainer", "dijit/layout/ContentPane",
+			"dojo/domReady!"
+		], function(doh, declare, domConstruct, has, Memory, _WidgetBase, _TemplatedMixin,
+					Tooltip, Dialog, TitlePane, Menu, MenuItem,
+					Button, Select, ComboBox, TextBox, HorizontalRule,
+					InlineEditBox, ProgressBar, Calendar, CalendarLite, _TimePicker,
+					Tree, ObjectStoreModel, AccordionContainer, ContentPane){
+
+			function place(){
+				return domConstruct.create("div", null, document.body);
+			}
+
+			// Runs create(), then checks that it didn't throw, that no HTML string reached a sink without
+			// going through the configured policy, and that the policy got each of the expected strings.
+			function check(create, expectedPolicyInput){
+				var violations = trustedTypesViolations.length;
+				policyInput = [];
+				create();
+				doh.is([], trustedTypesViolations.slice(violations), "HTML written without the policy");
+				for(var i = 0; i < (expectedPolicyInput || []).length; i++){
+					doh.t(policyInput.indexOf(expectedPolicyInput[i]) >= 0,
+						"policy got " + expectedPolicyInput[i] + " (got: " + policyInput.join(" | ") + ")");
+				}
+			}
+
+			if(typeof trustedTypes === "undefined"){
+				doh.register("trustedTypes", [
+					function skipped(){
+						console.log("Trusted Types not supported by this browser; tests skipped");
+					}
+				]);
+				doh.run();
+				return;
+			}
+
+			doh.register("_WidgetBase", [
+				function attributeMappedToInnerHTML(){
+					var TitleWidget = declare([_WidgetBase, _TemplatedMixin], {
+						templateString: "<div><span data-dojo-attach-point='titleNode'></span>" +
+							"<span data-dojo-attach-point='textNode'>old text</span></div>",
+						title: "",
+						_setTitleAttr: { node: "titleNode", type: "innerHTML" },
+						text: "",
+						_setTextAttr: { node: "textNode", type: "innerText" }
+					});
+					var w;
+					check(function(){
+						w = new TitleWidget({ title: "<b>one</b>", text: "a < b" }, place());
+						w.startup();
+						w.set("title", "<i>two</i>");
+					}, ["<b>one</b>", "<i>two</i>"]);
+					doh.is("<i>two</i>", w.titleNode.innerHTML.toLowerCase());
+					doh.is("a < b", w.textNode.textContent);
+					w.destroy();
+				},
+
+				function trustedHTMLValueIsUsedAsIs(){
+					var TitleWidget = declare([_WidgetBase, _TemplatedMixin], {
+						templateString: "<div><span data-dojo-attach-point='titleNode'></span></div>",
+						title: "",
+						_setTitleAttr: { node: "titleNode", type: "innerHTML" }
+					});
+					var html = dojoConfig.trustedTypesPolicy.createHTML("<b>trusted</b>"), w;
+					check(function(){
+						w = new TitleWidget({ title: html }, place());
+					});
+					doh.f(policyInput.indexOf("<b>trusted</b>") >= 0, "TrustedHTML passed through the policy again");
+					doh.is("<b>trusted</b>", w.titleNode.innerHTML.toLowerCase());
+					w.destroy();
+				}
+			]);
+
+			doh.register("widgets", [
+				function tooltip(){
+					// Tooltip widgets show their label through Tooltip.show() too
+					var around = place();
+					around.appendChild(document.createTextNode("anchor"));
+					check(function(){
+						Tooltip.show("<b>tooltip</b>", around);
+					}, ["<b>tooltip</b>"]);
+					doh.is("<b>tooltip</b>", Tooltip._masterTT.containerNode.innerHTML.toLowerCase());
+					check(function(){
+						Tooltip.hide(around);
+						Tooltip._masterTT._onHide();
+					});
+					doh.is("", Tooltip._masterTT.containerNode.innerHTML);
+				},
+
+				function dialog(){
+					var d;
+					check(function(){
+						d = new Dialog({ title: "<b>dialog</b>", content: "content" });
+						d.startup();
+						d.set("title", "<i>dialog</i>");
+					}, ["<b>dialog</b>", "<i>dialog</i>"]);
+					doh.is("<i>dialog</i>", d.titleNode.innerHTML.toLowerCase());
+					d.destroyRecursive();
+				},
+
+				function titlePane(){
+					var tp;
+					check(function(){
+						tp = new TitlePane({ title: "<b>pane</b>", content: "content" }, place());
+						tp.startup();
+						tp.set("open", false);
+					}, ["<b>pane</b>"]);
+					doh.is("+", tp.arrowNodeInner.innerHTML);
+					tp.destroyRecursive();
+				},
+
+				function menuItem(){
+					var m, mi;
+					check(function(){
+						m = new Menu({}, place());
+						mi = new MenuItem({ label: "<b>item</b>", accelKey: "Ctrl+X" });
+						m.addChild(mi);
+						m.startup();
+					}, ["<b>item</b>", "Ctrl+X"]);
+					doh.is("<b>item</b>", mi.containerNode.innerHTML.toLowerCase());
+					m.destroyRecursive();
+				},
+
+				function button(){
+					var b;
+					check(function(){
+						b = new Button({ label: "<b>button</b>" }, place());
+						b.startup();
+						b.set("label", "<i>button</i>");
+					}, ["<b>button</b>", "<i>button</i>"]);
+					doh.is("<i>button</i>", b.containerNode.innerHTML.toLowerCase());
+					b.destroy();
+				},
+
+				function select(){
+					var s;
+					check(function(){
+						s = new Select({ options: [
+							{ label: "<b>a</b>", value: "a" },
+							{ label: "b", value: "b", selected: true }
+						] }, place());
+						s.startup();
+						s.set("value", "a");
+					});
+					doh.t(/<b>a<\/b>/i.test(s.containerNode.innerHTML), s.containerNode.innerHTML);
+					s.destroyRecursive();
+				},
+
+				function comboBoxMenu(){
+					var c, d = new doh.Deferred(), start = trustedTypesViolations.length;
+					check(function(){
+						c = new ComboBox({ store: new Memory({ data: [
+							{ id: 1, name: "alpha" }, { id: 2, name: "alps" }
+						] }) }, place());
+						c.startup();
+						c.loadAndOpenDropDown();
+					});
+					setTimeout(d.getTestCallback(function(){
+						doh.is([], trustedTypesViolations.slice(start), "HTML written without the policy");
+						doh.t(c.dropDown && c.dropDown.containerNode.childNodes.length > 0, "menu has items");
+						c.destroyRecursive();
+					}), 500);
+					return d;
+				},
+
+				function textBoxPlaceHolder(){
+					var t;
+					check(function(){
+						t = new TextBox({ placeHolder: "first" }, place());
+						t.startup();
+						t.set("placeHolder", "second");
+					});
+					doh.is("second", t._phspan.textContent);
+					t.destroy();
+				},
+
+				function horizontalRule(){
+					var r;
+					check(function(){
+						r = new HorizontalRule({ count: 3 }, place());
+						r.startup();
+					});
+					doh.is(3, r.domNode.childNodes.length);
+					r.destroy();
+				},
+
+				function inlineEditBox(){
+					var e;
+					check(function(){
+						e = new InlineEditBox({ value: "" }, place());
+						e.startup();
+						e.set("value", "a < b");
+					}, ["a &lt; b"]);
+					doh.is("a < b", e.displayNode.textContent);
+					e.destroy();
+				},
+
+				function progressBar(){
+					var p;
+					check(function(){
+						p = new ProgressBar({ value: 10, maximum: 100 }, place());
+						p.startup();
+						p.set("value", 20);
+					}, ["20%"]);
+					doh.is("20%", p.labelNode.innerHTML);
+					p.destroy();
+				},
+
+				function calendar(){
+					var c;
+					check(function(){
+						c = new Calendar({}, place());
+						c.startup();
+					});
+					c.destroy();
+				},
+
+				function calendarLite(){
+					var c;
+					check(function(){
+						c = new CalendarLite({}, place());
+						c.startup();
+					});
+					doh.t(c.monthWidget.domNode.childNodes.length > 0);
+					c.destroy();
+				},
+
+				function timePicker(){
+					var t;
+					check(function(){
+						t = new _TimePicker({}, place());
+						t.startup();
+					});
+					doh.t(t.domNode.childNodes.length > 0);
+					t.destroy();
+				},
+
+				function tree(){
+					var t, d = new doh.Deferred(), start = trustedTypesViolations.length;
+					var store = new Memory({
+						data: [
+							{ id: "root", name: "<b>root</b>" },
+							{ id: "child", name: "child", parent: "root" }
+						],
+						getChildren: function(object){
+							return this.query({ parent: object.id });
+						}
+					});
+					check(function(){
+						t = new Tree({
+							model: new ObjectStoreModel({ store: store, query: { id: "root" }, labelType: "html" })
+						}, place());
+						t.startup();
+					});
+					t.onLoadDeferred.then(d.getTestCallback(function(){
+						doh.is([], trustedTypesViolations.slice(start), "HTML written without the policy");
+						doh.is("<b>root</b>", t.rootNode.labelNode.innerHTML.toLowerCase());
+						t.destroy();
+					}));
+					return d;
+				},
+
+				function treeTextLabel(){
+					// plain-text labels are set with innerText/textContent, which Trusted Types allows
+					var t, d = new doh.Deferred(), start = trustedTypesViolations.length;
+					var store = new Memory({
+						data: [
+							{ id: "root", name: "<b>root</b>" },
+							{ id: "child", name: "child", parent: "root" }
+						],
+						getChildren: function(object){
+							return this.query({ parent: object.id });
+						}
+					});
+					check(function(){
+						t = new Tree({
+							model: new ObjectStoreModel({ store: store, query: { id: "root" } })
+						}, place());
+						t.startup();
+					});
+					t.onLoadDeferred.then(d.getTestCallback(function(){
+						doh.is([], trustedTypesViolations.slice(start), "HTML written without the policy");
+						doh.is("<b>root</b>", t.rootNode.labelNode.textContent);
+						doh.is(0, t.rootNode.labelNode.getElementsByTagName("b").length);
+						doh.f(policyInput.indexOf("<b>root</b>") >= 0, "the text label was not written as HTML");
+						t.destroy();
+					}));
+					return d;
+				},
+
+				function accordionContainer(){
+					var a;
+					check(function(){
+						a = new AccordionContainer({ style: "height: 200px" }, place());
+						a.addChild(new ContentPane({ title: "<b>one</b>", content: "1" }));
+						a.startup();
+					}, ["<b>one</b>"]);
+					a.destroyRecursive();
+				},
+
+				function contentPaneErrorMessage(){
+					var c = new ContentPane({ content: "content" }, place());
+					c.startup();
+					c.onContentError = function(){
+						return "<b>error</b>";
+					};
+					// what the content setter calls when it can't insert the content
+					check(function(){
+						c._contentSetter.onContentError(new Error("content error"));
+					}, ["<b>error</b>"]);
+					doh.is("<b>error</b>", c.containerNode.innerHTML.toLowerCase());
+					c.destroy();
+				}
+			]);
+
+			doh.register("nothing bypassed the policy", function noViolations(){
+				doh.is([], trustedTypesViolations);
+			});
+
+			doh.run();
+		});
+	</script>
+</head>
+<body class="claro">
+</body>
+</html>

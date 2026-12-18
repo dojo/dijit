@@ -1,13 +1,14 @@
 define([
 	"require", // require.toUrl
 	"dojo/_base/declare", // declare
+	"dojo/dom-attr", // domAttr.set
 	"dojo/dom-class", // domClass.toggle
 	"dojo/_base/lang", // lang.mixin
 	"dojo/number", // number.format
 	"./_Widget",
 	"./_TemplatedMixin",
 	"dojo/text!./templates/ProgressBar.html"
-], function(require, declare, domClass, lang, number, _Widget, _TemplatedMixin, template){
+], function(require, declare, domAttr, domClass, lang, number, _Widget, _TemplatedMixin, template){
 
 	// module:
 	//		dijit/ProgressBar
@@ -120,7 +121,7 @@ define([
 			ap.setAttribute("aria-valuemin", 0);
 			ap.setAttribute("aria-valuemax", this.maximum);
 
-			this.labelNode.innerHTML = this.report(percent);
+			domAttr.set(this.labelNode, "innerHTML", this.report(percent));
 
 			domClass.toggle(this.domNode, "dijitProgressBarIndeterminate", this.indeterminate);
 			domClass.toggle(this.domNode, "dijitProgressBarIndeterminateRtl", this.indeterminate && !this.isLeftToRight());

@@ -278,9 +278,9 @@ define([
 			// Set name of current month and also fill in spacer element with all the month names
 			// (invisible) so that the maximum width will affect layout.   But not on IE6 because then
 			// the center <TH> overlaps the right <TH> (due to a browser bug).
-			this.containerNode.innerHTML =
+			domAttr.set(this.containerNode, "innerHTML",
 				(has("ie") == 6 ? "" : "<div class='dijitSpacer'>" + this.dropDown.domNode.innerHTML + "</div>") +
-					"<div class='dijitCalendarMonthLabel dijitCalendarCurrentMonthLabel'>" + monthNames[month.getMonth()] + "</div>";
+					"<div class='dijitCalendarMonthLabel dijitCalendarCurrentMonthLabel'>" + monthNames[month.getMonth()] + "</div>");
 		}
 	});
 
@@ -298,7 +298,7 @@ define([
 		templateString: "<div data-dojo-attach-event='ondijitclick:_onClick'></div>",
 
 		_setMonthsAttr: function(/*String[]*/ months){
-			this.domNode.innerHTML = "";
+			domConstruct.empty(this.domNode);
 			array.forEach(months, function(month, idx){
 				var div = domConstruct.create("div", {
 					className: "dijitCalendarMonthLabel",

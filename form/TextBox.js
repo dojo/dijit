@@ -80,7 +80,7 @@ define([
 					}))
 				);
 			}
-			this._phspan.innerHTML="";
+			domConstruct.empty(this._phspan);
 			this._phspan.appendChild(this._phspan.ownerDocument.createTextNode(v));
 			this._updatePlaceHolder();
 		},

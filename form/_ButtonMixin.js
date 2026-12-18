@@ -1,9 +1,10 @@
 define([
 	"dojo/_base/declare", // declare
 	"dojo/dom", // dom.setSelectable
+	"dojo/dom-attr", // domAttr.set
 	"dojo/has",
 	"../registry"        // registry.byNode
-], function(declare, dom, has, registry){
+], function(declare, dom, domAttr, has, registry){
 
 	// module:
 	//		dijit/form/_ButtonMixin
@@ -98,7 +99,7 @@ define([
 			//		Set the label (text) of the button; takes an HTML string.
 			this._set("label", content);
 			var labelNode = this.containerNode || this.focusNode;
-			labelNode.innerHTML = content;
+			domAttr.set(labelNode, "innerHTML", content);
 			this.onLabelSet();
 		},
 

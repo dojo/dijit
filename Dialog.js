@@ -5,6 +5,7 @@ define([
 	"dojo/_base/declare", // declare
 	"dojo/Deferred", // Deferred
 	"dojo/dom", // dom.isDescendant
+	"dojo/dom-attr", // domAttr.set
 	"dojo/dom-class", // domClass.add domClass.contains
 	"dojo/dom-geometry", // domGeometry.position
 	"dojo/dom-style", // domStyle.set
@@ -33,7 +34,7 @@ define([
 	"./a11yclick",	// template uses ondijitclick
 	"dojo/i18n!./nls/common"
 ], function(require, array, aspect, declare, Deferred,
-			dom, domClass, domGeometry, domStyle, fx, i18n, keys, lang, on, ready, has, touch, winUtils,
+			dom, domAttr, domClass, domGeometry, domStyle, fx, i18n, keys, lang, on, ready, has, touch, winUtils,
 			Moveable, TimedMoveable, focus, manager, _Widget, _TemplatedMixin, _CssStateMixin, _FormMixin, _DialogMixin,
 			DialogUnderlay, ContentPane, utils, template){
 
@@ -547,7 +548,7 @@ define([
 		_DialogBase = declare("dijit._DialogBase", _DialogBase, {
 			_setTitleAttr: function(/*String*/ title){
 				this._set("title", title);
-				this.titleNode.innerHTML = title;
+				domAttr.set(this.titleNode, "innerHTML", title);
 				this.applyTextDir(this.titleNode);
 			},
 

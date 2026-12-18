@@ -46,7 +46,7 @@ define([
 				text = val;
 			}
 			this.domNode.setAttribute("aria-label", text + (this.accelKey ? " " + this.accelKey : ""));
-			this.containerNode.innerHTML = val;
+			domAttr.set(this.containerNode, "innerHTML", val);
 			this._set('shortcutKey', shortcutKey);
 		},
 
@@ -159,7 +159,7 @@ define([
 
 			if(this.accelKeyNode){
 				this.accelKeyNode.style.display = value ? "" : "none";
-				this.accelKeyNode.innerHTML = value;
+				domAttr.set(this.accelKeyNode, "innerHTML", value);
 				//have to use colSpan to make it work in IE
 				domAttr.set(this.containerNode, 'colSpan', value ? "1" : "2");
 			}

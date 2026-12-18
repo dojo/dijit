@@ -769,14 +769,16 @@ define([
 						break;
 					case "innerText":
 						// Deprecated, use "textContent" instead.
-						mapNode.innerHTML = "";
+						domConstruct.empty(mapNode);
 						mapNode.appendChild(this.ownerDocument.createTextNode(value));
 						break;
 					case "textContent":
 						mapNode.textContent = value;
 						break;
 					case "innerHTML":
-						mapNode.innerHTML = value;
+						// through dojo/dom-attr, so that on a page that enforces Trusted Types the HTML goes
+						// through dojoConfig.trustedTypesPolicy
+						domAttr.set(mapNode, "innerHTML", value);
 						break;
 					case "class":
 						domClass.replace(mapNode, value, this[attr]);

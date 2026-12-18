@@ -524,10 +524,10 @@ define([
 			// Set name of current month and also fill in spacer element with all the month names
 			// (invisible) so that the maximum width will affect layout.   But not on IE6 because then
 			// the center <TH> overlaps the right <TH> (due to a browser bug).
-			this.domNode.innerHTML =
+			domAttr.set(this.domNode, "innerHTML",
 				spacer +
 					"<div class='dijitCalendarMonthLabel dijitCalendarCurrentMonthLabel'>" +
-					monthNames[month.getMonth()] + "</div>";
+					monthNames[month.getMonth()] + "</div>");
 		}
 	});
 

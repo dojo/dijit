@@ -384,7 +384,7 @@ define([
 					(this.displayNode.innerText || this.displayNode.textContent || ""));
 			}
 			if(!this.value){
-				this.displayNode.innerHTML = this.noValueIndicator;
+				domAttr.set(this.displayNode, "innerHTML", this.noValueIndicator);
 			}
 
 			domClass.add(this.displayNode, 'dijitInlineEditBoxDisplayMode');
@@ -606,9 +606,9 @@ define([
 			val = lang.trim(val);
 			var renderVal = this.renderAsHtml ? val : val.replace(/&/gm, "&amp;").replace(/</gm, "&lt;").replace(/>/gm, "&gt;").replace(/"/gm, "&quot;").replace(/\n/g, "<br>");
 			if(this.editorParams && this.editorParams.type === 'password'){
-			    this.displayNode.innerHTML = "********";
+			    domAttr.set(this.displayNode, "innerHTML", "********");
 			}else{
-			    this.displayNode.innerHTML = renderVal || this.noValueIndicator;
+			    domAttr.set(this.displayNode, "innerHTML", renderVal || this.noValueIndicator);
 			}
 			this._set("value", val);
 

@@ -226,7 +226,7 @@ define([
 			// Back compat, remove for 2.0
 			domClass.replace(node, this._titleBarClass.replace("TitlePaneTitle", ""), (oldCls || "").replace("TitlePaneTitle", ""));
 
-			this.arrowNodeInner.innerHTML = this.open ? "-" : "+";
+			domAttr.set(this.arrowNodeInner, "innerHTML", this.open ? "-" : "+");
 		},
 
 		_onTitleKey: function(/*Event*/ e){
@@ -266,7 +266,7 @@ define([
 			_setTitleAttr: function(/*String*/ title){
 				// Override default where title becomes a hover tooltip
 				this._set("title", title);
-				this.titleNode.innerHTML = title;
+				domAttr.set(this.titleNode, "innerHTML", title);
 				this.applyTextDir(this.titleNode);
 			},
 
