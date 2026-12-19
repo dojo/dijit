@@ -515,28 +515,71 @@ define([
 			});
 
 			// Attach iframe to document, and set the initial (blank) content.
-			var src = this._getIframeDocTxt().replace(/\\/g, "\\\\").replace(/'/g, "\\'"),
-				s;
+			var docTxt = this._getIframeDocTxt();
+			if(has("ie") || has("trident")){
+				// IE doesn't enforce a Content Security Policy's script-src, so it keeps using a javascript: URL.
+				var src = docTxt.replace(/\\/g, "\\\\").replace(/'/g, "\\'"),
+					s;
 
-			// IE10 and earlier will throw an "Access is denied" error when attempting to access the parent frame if
-			// document.domain has been set, unless the child frame also has the same document.domain set. In some
-			// cases, we can only set document.domain while the document is being constructed using open/write/close;
-			// attempting to set it later results in a different "This method can't be used in this context" error.
-			// However, in at least IE9-10, sometimes the parent.window check will succeed and the access failure will
-			// only happen later when trying to access frameElement, so there is an additional check and fix there
-			// as well. See #17529
-			if (has("ie") < 11) {
-				s = 'javascript:document.open();try{parent.window;}catch(e){document.domain="' + document.domain + '";}' +
-					'document.write(\'' + src + '\');document.close()';
-			}
-			else {
-				s = "javascript: '" + src + "'";
-			}
+				// IE10 and earlier will throw an "Access is denied" error when attempting to access the parent frame if
+				// document.domain has been set, unless the child frame also has the same document.domain set. In some
+				// cases, we can only set document.domain while the document is being constructed using open/write/close;
+				// attempting to set it later results in a different "This method can't be used in this context" error.
+				// However, in at least IE9-10, sometimes the parent.window check will succeed and the access failure will
+				// only happen later when trying to access frameElement, so there is an additional check and fix there
+				// as well. See #17529
+				if(has("ie") < 11){
+					s = 'javascript:document.open();try{parent.window;}catch(e){document.domain="' + document.domain + '";}' +
+						'document.write(\'' + src + '\');document.close()';
+				}else{
+					s = "javascript: '" + src + "'";
+				}
 
-			// Attach to document before setting the content, to avoid problem w/iframe running in
-			// wrong security context (IE9 and IE11), see #16633.
-			this.editingArea.appendChild(ifr);
-			ifr.src = s;
+				// Attach to document before setting the content, to avoid problem w/iframe running in
+				// wrong security context (IE9 and IE11), see #16633.
+				this.editingArea.appendChild(ifr);
+				ifr.src = s;
+			}else{
+				// Other browsers: no src. A javascript: URL is blocked on pages whose Content Security Policy doesn't
+				// allow inline script, and so is the onload attribute that IE's document uses (see _getIframeDocTxt()).
+				// Instead, write the document into the iframe's empty about:blank document, and call _loadFunc()
+				// when that document has loaded.
+				// Leave out tabs and newlines: URL parsing removed them from the javascript: URL, and a newline
+				// after </body> would add a text node to <body>.
+				docTxt = docTxt.replace(/[\t\n\r]/g, "");
+				var writeDoc = function(){
+					var w = ifr.contentWindow,
+						doc = w.document,
+						// a page that enforces Trusted Types only accepts TrustedHTML for document.write()
+						trustedTypesPolicy = has("config-trustedTypesPolicy");
+					doc.open();	// removes the window's event listeners, so add the load listener afterwards
+					on.once(w, "load", function(){
+						if(ifr._loadFunc){
+							ifr._loadFunc(w);
+						}
+					});
+					doc.write(trustedTypesPolicy ? trustedTypesPolicy.createHTML(docTxt) : docTxt);
+					doc.close();
+				};
+
+				// The iframe loads an empty about:blank document whenever it's attached to the document: when the
+				// editor is created in the document, when it's placed there later, and when its DOM node is moved.
+				// Write the document after that load event, because a document written during it gets no load event.
+				this._iframeLoadHandle = on(ifr, "load", lang.hitch(this, function(){
+					this.defer(function(){
+						var empty;
+						try{
+							empty = ifr._loadFunc && !ifr.contentWindow.document.getElementById("dijitEditorBody");
+						}catch(e){
+							// the iframe was removed, or navigated to another origin
+						}
+						if(empty){
+							writeDoc();
+						}
+					});
+				}));
+				this.editingArea.appendChild(ifr);
+			}
 
 			// TODO: this is a guess at the default line-height, kinda works
 			if(dn.nodeName === "LI"){
@@ -673,7 +716,9 @@ define([
 				// On IE9-10, it is also possible that accessing window.parent in the initial creation of the
 				// iframe DOM will succeed, but trying to access window.frameElement will fail, in which case we
 				// *can* set the domain without a "This method can't be used in this context" error. See #17529
-				"onload='try{frameElement && frameElement._loadFunc(window,document)}catch(e){document.domain=\"" + document.domain + "\";frameElement._loadFunc(window,document)}' ",
+				// Other browsers call _loadFunc() from the iframe's load event instead, see open().
+				has("ie") || has("trident") ?
+					"onload='try{frameElement && frameElement._loadFunc(window,document)}catch(e){document.domain=\"" + document.domain + "\";frameElement._loadFunc(window,document)}' " : "",
 				"style='" + userStyle + "'>", html, "</body>\n</html>"
 			].join(""); // String
 		},
@@ -1794,6 +1839,10 @@ define([
 			if(this._iframeRegHandle){
 				this._iframeRegHandle.remove();
 				delete this._iframeRegHandle;
+			}
+			if(this._iframeLoadHandle){
+				this._iframeLoadHandle.remove();
+				delete this._iframeLoadHandle;
 			}
 
 			if(this.textarea){
