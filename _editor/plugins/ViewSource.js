@@ -446,18 +446,98 @@ define([
 			})));
 		},
 
+		_filterHtml: function(/*String*/ html, /*Function?*/ removeNode, /*Function?*/ removeAttribute, /*RegExp?*/ suspect){
+			// summary:
+			//		Parses the HTML into an inert document and removes the nodes and attributes that
+			//		the functions select.  Returns the serialized result if anything was removed or
+			//		the HTML matches suspect, otherwise the original HTML (so its formatting is kept).
+			// description:
+			//		The HTML is parsed the way the browser parses the editor's content
+			//		(an element's innerHTML), so the filters see the elements and attributes
+			//		the editor would create, however the markup is spelled (unquoted or
+			//		multi-line attribute values, character references, unclosed tags).
+			//		The document has no browsing context, so nothing in it runs or loads
+			//		while it is being filtered.
+			// html: String
+			//		The HTML to filter
+			// removeNode: Function?
+			//		Called with the lowercase nodeName of each node.  Returns true to remove the
+			//		node with its content.
+			// removeAttribute: Function?
+			//		Called with each attribute and the lowercase nodeName of its element.
+			//		Returns true to remove the attribute.
+			// suspect: RegExp?
+			//		Matches HTML that may hold what the filter removes in markup that the parser
+			//		drops, like a <body> tag, a <tr> outside of a table or an unfinished tag.
+			//		It's only in the original HTML then, so that can't be returned.
+			// tags:
+			//		private
+			var container = document.implementation.createHTMLDocument("").body,
+				changed = false;
+			domAttr.set(container, "innerHTML", html);
+
+			function get(node, name){
+				// Reads a property or method from the node's prototypes, because the fields of a form
+				// hide its own properties: form.attributes is the field in <input name="attributes">.
+				var proto = node, descriptor;
+				while(!descriptor && (proto = Object.getPrototypeOf(proto))){
+					descriptor = Object.getOwnPropertyDescriptor(proto, name);
+				}
+				return descriptor && (descriptor.get ? descriptor.get.call(node) : descriptor.value);
+			}
+
+			function walk(parent){
+				var node = get(parent, "firstChild"), next, name, attributes;
+				while(node){
+					next = get(node, "nextSibling");
+					name = get(node, "nodeName").toLowerCase();
+					if(removeNode && removeNode(name)){
+						get(parent, "removeChild").call(parent, node);
+						changed = true;
+					}else{
+						attributes = removeAttribute && get(node, "attributes");
+						for(var i = attributes ? attributes.length - 1 : -1; i >= 0; i--){
+							if(removeAttribute(attributes[i], name)){
+								get(node, "removeAttributeNode").call(node, attributes[i]);
+								changed = true;
+							}
+						}
+						// The children of a <template> are in its content fragment.
+						walk(name == "template" && node.content ? node.content : node);
+					}
+					node = next;
+				}
+			}
+			walk(container);
+			return changed || (suspect && suspect.test(html)) ? container.innerHTML : html;
+		},
+
+		_isScriptUrl: function(/*String*/ value){
+			// summary:
+			//		Returns true if the value is a javascript: or vbscript: URL.  Like the URL
+			//		parser, ignores leading control characters and spaces and any tab or newline.
+			// tags:
+			//		private
+			return /^(javascript|vbscript):/i.test(value.replace(/^[\u0000-\u0020]+|[\t\n\r]+/g, ""));
+		},
+
 		_stripScripts: function(html){
 			// summary:
-			//		Strips out script tags from the HTML used in editor.
+			//		Strips out script tags from the HTML used in editor.  Also strips noscript
+			//		tags (the browser parses their content differently when scripts are enabled)
+			//		and attributes holding a javascript: or vbscript: URL.
 			// html: String
 			//		The HTML to filter
 			// tags:
 			//		private
 			if(html){
-				// Look for closed and unclosed (malformed) script attacks.
-				html = html.replace(/<\s*script[^>]*>((.|\s)*?)<\\?\/\s*script\s*>/ig, "");
-				html = html.replace(/<\s*script\b([^<>]|\s)*>?/ig, "");
-				html = html.replace(/<[^>]*=(\s|)*[("|')]javascript:[^$1][(\s|.)]*[$1][^>]*>/ig, "");
+				html = this._filterHtml(html, function(name){
+					return name == "script" || name == "noscript";
+				}, lang.hitch(this, function(attr, name){
+					// SVG animation elements can set an attribute such as href to any value in their list.
+					return this._isScriptUrl(attr.value) || ((name == "animate" || name == "set") &&
+						/(javascript|vbscript):/i.test(attr.value.replace(/[\t\n\r]+/g, "")));
+				}), /<\s*(no)?script|(java|vb)script:/i);
 			}
 			return html;
 		},
@@ -470,7 +550,9 @@ define([
 			// tags:
 			//		private
 			if(html){
-				html = html.replace(/<!--(.|\s){1,}?-->/g, "");
+				html = this._filterHtml(html, function(name){
+					return name == "#comment";
+				});
 			}
 			return html;
 		},
@@ -484,23 +566,25 @@ define([
 			// tags:
 			//		private
 			if(html){
-				html = html.replace(/<\s*iframe[^>]*>((.|\s)*?)<\\?\/\s*iframe\s*>/ig, "");
+				html = this._filterHtml(html, function(name){
+					return name == "iframe";
+				}, null, /<\s*iframe/i);
 			}
 			return html;
 		},
 
 		_stripEventHandlers: function (html) {
+			// summary:
+			//		Strips out event handler attributes (on* attributes, like onload) from the
+			//		HTML used in editor.
+			// html: String
+			//		The HTML to filter
+			// tags:
+			//		private
 			if(html){
-				// Find all tags that contain an event handler attribute (an on* attribute).
-				var matches = html.match(/<[a-z]+?\b(.*?on.*?(['"]).*?\2.*?)+>/gim);
-				if(matches){
-					for(var i = 0, l = matches.length; i < l; i++){
-						// For each tag, remove only the event handler attributes.
-						var match = matches[i];
-						var replacement = match.replace(/\s+on[a-z]*\s*=\s*(['"])(.*?)\1/igm, "");
-						html = html.replace(match, replacement);
-					}
-				}
+				html = this._filterHtml(html, null, function(attr){
+					return /^on/i.test(attr.name);
+				}, /[\s"'\/]on[^\s=>"'\/]*\s*=/i);
 			}
 			return html;
 		},
