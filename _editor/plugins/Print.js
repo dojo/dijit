@@ -85,12 +85,16 @@ define([
 					content = "<html><head><meta http-equiv='Content-Type' " +
 						"content='text/html; charset='UTF-8'></head><body>" +
 						content + "</body></html>";
-					var win = window.open("javascript: ''",
+					// No URL: the new window shows an empty about:blank document, while a javascript: URL
+					// is blocked on pages whose Content Security Policy doesn't allow inline script.
+					var win = window.open("",
 						"",
 						"status=0,menubar=0,location=0,toolbar=0," +
 							"width=1,height=1,resizable=0,scrollbars=0");
+					// a page that enforces Trusted Types only accepts TrustedHTML for document.write()
+					var trustedTypesPolicy = has("config-trustedTypesPolicy");
 					win.document.open();
-					win.document.write(content);
+					win.document.write(trustedTypesPolicy ? trustedTypesPolicy.createHTML(content) : content);
 					win.document.close();
 
 					var styleNodes = edDoc.getElementsByTagName("style");
