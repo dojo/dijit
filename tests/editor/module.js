@@ -1,4 +1,4 @@
-define(["doh/main", "require", "dojo/sniff"], function(doh, require, has){
+define(["doh/main", "require", "dojo/sniff", "./ViewSource_filter"], function(doh, require, has){
 
 	var test_robot = has("trident") || has("ff") || has("chrome") < 45;
 
@@ -9,7 +9,6 @@ define(["doh/main", "require", "dojo/sniff"], function(doh, require, has){
 	doh.register("editor.nls_utf8", require.toUrl("./nls_utf8.html"), 999999);
 	doh.register("editor.Editor_stylesheet", require.toUrl("./Editor_stylesheet.html"), 999999);
 	doh.register("editor.html", require.toUrl("./html.html"), 999999);
-	doh.register("editor.ViewSource_filter", require.toUrl("./ViewSource_filter.html"), 999999);
 
 	// Base editor functionality
 	if(test_robot){
