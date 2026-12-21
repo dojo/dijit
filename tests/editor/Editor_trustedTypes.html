@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="utf-8">
+	<!-- The page enforces Trusted Types, and so does the editor's iframe, which gets the same policy.
+		dijit-test is the policy that dojoConfig gives to Dojo; its createHTML() records what it gets.
+		The default policy is there for the test harness: its createScript() lets DOH evaluate code, and its
+		createHTML() records every string that reaches an HTML sink of the page without going through
+		dijit-test, then blocks it. The iframe has no default policy, so such a string throws there. -->
+	<meta http-equiv="Content-Security-Policy" content="require-trusted-types-for 'script'; trusted-types dijit-test default">
+	<title>Editor on a page that enforces Trusted Types</title>
+	<script>
+		var trustedTypesViolations = [],
+			policyInput = [];
+		function recordViolation(e){
+			trustedTypesViolations.push(e.violatedDirective + ": " + (e.sample || ""));
+		}
+		var dojoConfig = {
+			async: true,
+			isDebug: true,
+			locale: "en-us",
+			has: { "csp-restrictions": true }
+		};
+		if(typeof trustedTypes !== "undefined"){
+			trustedTypes.createPolicy("default", {
+				createHTML: function(html, type, sink){
+					trustedTypesViolations.push(sink + ": " + html);
+					return null;
+				},
+				createScriptURL: function(url, type, sink){
+					trustedTypesViolations.push(sink + ": " + url);
+					return null;
+				},
+				createScript: function(script){
+					return script;
+				}
+			});
+			dojoConfig.trustedTypesPolicy = trustedTypes.createPolicy("dijit-test", {
+				createHTML: function(html){
+					policyInput.push(html);
+					return html;
+				},
+				createScriptURL: function(url){
+					return url;
+				}
+			});
+		}
+	</script>
+	<script src="../../../dojo/dojo.js"></script>
+	<script>
+		require([
+			"doh/runner",
+			"dojo/dom-construct",
+			"dojo/keys",
+			"dijit/Editor",
+			"dijit/_editor/plugins/EnterKeyHandling",
+			"dojo/domReady!"
+		], function(doh, domConstruct, keys, Editor){
+
+			if(typeof trustedTypes === "undefined"){
+				doh.register("Editor", [
+					function skipped(){
+						console.log("Trusted Types not supported by this browser; tests skipped");
+					}
+				]);
+				doh.run();
+				return;
+			}
+
+			var editor;
+
+			// Creates an editor from node, then runs check() when it's loaded.
+			function load(params, node, check){
+				var d = new doh.Deferred();
+				policyInput = [];
+				editor = new Editor(params, node);
+				editor.startup();
+				editor.onLoadDeferred.then(d.getTestCallback(function(){
+					editor.document.addEventListener("securitypolicyviolation", recordViolation);
+					check();
+				}));
+				return d;
+			}
+
+			function place(html){
+				return domConstruct.place(html, document.body);
+			}
+
+			function policyGot(html){
+				doh.t(policyInput.indexOf(html) >= 0, "policy got " + html + " (got: " + policyInput.join(" | ") + ")");
+			}
+
+			// Puts the cursor into a text node of the editor's content.
+			function cursor(node, offset){
+				var selection = editor.window.getSelection(),
+					range = editor.document.createRange();
+				range.setStart(node, offset);
+				range.collapse(true);
+				selection.removeAllRanges();
+				selection.addRange(range);
+			}
+
+			// Presses ENTER. Returns whether the editor leaves the key to the browser.
+			function enter(){
+				var e = editor.document.createEvent("HTMLEvents");
+				e.initEvent("keydown", true, true);
+				e.keyCode = keys.ENTER;
+				return editor.editNode.dispatchEvent(e);
+			}
+
+			var enterP = { name: "dijit/_editor/plugins/EnterKeyHandling", blockNodeForEnter: "P" };
+
+			doh.register("Editor", [
+				{
+					name: "value",
+					timeout: 5000,
+					runTest: function(){
+						return load({ value: "<p>one</p>", plugins: ["bold", enterP] }, place("<div>old text</div>"), function(){
+							policyGot("<p>one</p>");
+							doh.is("<p>one</p>", editor.get("value"));
+							editor.set("value", "<p>two</p>");
+							policyGot("<p>two</p>");
+							doh.is("<p>two</p>", editor.get("value"));
+						});
+					}
+				},
+
+				function insertHtml(){
+					cursor(editor.editNode.firstChild.firstChild, 3);
+					editor.execCommand("inserthtml", "<i>three</i>");
+					policyGot("<i>three</i>");
+					doh.is("<p>two<i>three</i></p>", editor.get("value"));
+				},
+
+				function colorsWithoutSelection(){
+					// the color for the text typed next
+					var commands = ["forecolor", "hilitecolor", "backcolor"];
+					for(var i = 0; i < commands.length; i++){
+						editor.set("value", "<p>one</p>");
+						cursor(editor.editNode.firstChild.firstChild, 3);
+						editor.execCommand(commands[i], "#ff0000");
+						doh.is("one", editor.editNode.textContent.replace(/\xA0/g, ""), commands[i]);
+					}
+				},
+
+				function enterInParagraph(){
+					editor.set("value", "<p>onetwo</p>");
+					cursor(editor.editNode.firstChild.firstChild, 3);
+					doh.f(enter(), "ENTER left to the browser");
+					doh.is("<p>one</p><p>two</p>", editor.get("value").replace(/\s/g, ""));
+				},
+
+				function enterAtEndOfParagraph(){
+					editor.set("value", "<p>one</p>");
+					cursor(editor.editNode.firstChild.firstChild, 3);
+					doh.f(enter(), "ENTER left to the browser");
+					doh.is(2, editor.editNode.getElementsByTagName("p").length);
+					doh.is("&nbsp;", editor.editNode.lastChild.innerHTML);
+				},
+
+				function enterInEmptyParagraph(){
+					editor.set("value", "<p><br></p>");
+					cursor(editor.editNode.firstChild, 0);
+					doh.f(enter(), "ENTER left to the browser");
+					doh.is("<p>&nbsp;</p><p>&nbsp;</p>", editor.editNode.innerHTML);
+				},
+
+				function enterThatLeavesList(){
+					editor.set("value", "<ul><li>one</li></ul><div>two</div>");
+					cursor(editor.editNode.firstChild.firstChild.firstChild, 3);
+					doh.t(enter(), "ENTER left to the browser");
+					// What the plugin sees when the browser has moved the cursor out of the list: it makes the
+					// new block a paragraph.
+					cursor(editor.editNode.lastChild.firstChild, 0);
+					editor.onKeyPressed();
+					doh.is("<ul><li>one</li></ul><p>&nbsp;</p>", editor.editNode.innerHTML);
+				},
+
+				function enterInEmptyListItem(){
+					editor.set("value", "<ul><li>one</li><li>&nbsp;</li></ul>");
+					var item = editor.editNode.getElementsByTagName("li")[1];
+					cursor(item.firstChild, 0);
+					doh.t(enter(), "ENTER left to the browser");
+					doh.is("", item.innerHTML);
+				},
+
+				function close(){
+					editor.set("value", "<p>closed</p>");
+					policyInput = [];
+					editor.close();
+					policyGot("<p>closed</p>");
+					doh.is("<p>closed</p>", editor.domNode.innerHTML);
+					editor.destroy();
+				},
+
+				{
+					name: "content of the source node",
+					timeout: 5000,
+					runTest: function(){
+						return load({}, place("<div><p>from div</p></div>"), function(){
+							doh.is("<p>from div</p>", editor.get("value"));
+							editor.destroy();
+						});
+					}
+				},
+
+				{
+					name: "list item",
+					timeout: 5000,
+					runTest: function(){
+						return load({}, place("<ul><li>from li</li></ul>").firstChild, function(){
+							policyGot(" <br>");
+							doh.is("from li", editor.get("value"));
+							editor.destroy();
+						});
+					}
+				},
+
+				{
+					name: "textarea",
+					timeout: 5000,
+					runTest: function(){
+						return load({}, place("<textarea>&lt;p&gt;from textarea&lt;/p&gt;</textarea>"), function(){
+							doh.is("<p>from textarea</p>", editor.get("value"));
+							editor.destroy();
+						});
+					}
+				}
+			]);
+
+			doh.register("nothing bypassed the policy", [
+				{
+					name: "no violations",
+					timeout: 5000,
+					runTest: function(){
+						// violations in the iframe are reported asynchronously
+						var d = new doh.Deferred();
+						setTimeout(d.getTestCallback(function(){
+							doh.is([], trustedTypesViolations);
+						}), 500);
+						return d;
+					}
+				}
+			]);
+
+			doh.run();
+		});
+	</script>
+</head>
+<body class="claro">
+</body>
+</html>

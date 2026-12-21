@@ -1,6 +1,7 @@
 define([
 	"dojo/_base/declare", // declare
-	"dojo/dom-construct", // domConstruct.destroy domConstruct.place
+	"dojo/dom-attr", // domAttr.set
+	"dojo/dom-construct", // domConstruct.destroy domConstruct.empty domConstruct.place
 	"dojo/keys", // keys.ENTER
 	"dojo/_base/lang",
 	"dojo/on",
@@ -10,7 +11,7 @@ define([
 	"../_Plugin",
 	"../RichText",
 	"../range"
-], function(declare, domConstruct, keys, lang, on, has, win, winUtils, _Plugin, RichText, rangeapi){
+], function(declare, domAttr, domConstruct, keys, lang, on, has, win, winUtils, _Plugin, RichText, rangeapi){
 
 	// module:
 	//		dijit/_editor/plugins/EnterKeyHandling
@@ -159,7 +160,7 @@ define([
 						// set the innerHTML of the new block node
 						var block = this.editor.selection.getAncestorElement(this.blockNodeForEnter);
 						if(block){
-							block.innerHTML = this.bogusHtmlContent;
+							domAttr.set(block, "innerHTML", this.bogusHtmlContent);
 							if(has("ie") <= 9){
 								// move to the start by moving backwards one char
 								var r = this.editor.document.selection.createRange();
@@ -370,7 +371,7 @@ define([
 				// if this li only contains spaces, set the content to empty so the browser will outdent this item
 				if(/^(\s|&nbsp;|&#160;|\xA0|<span\b[^>]*\bclass=['"]Apple-style-span['"][^>]*>(\s|&nbsp;|&#160;|\xA0)<\/span>)?(<br>)?$/.test(blockNode.innerHTML)){
 					// empty LI node
-					blockNode.innerHTML = '';
+					domConstruct.empty(blockNode);
 					if(has("webkit")){ // WebKit tosses the range when innerHTML is reset
 						newrange = rangeapi.create(this.editor.window);
 						newrange.setStart(blockNode, 0);
@@ -406,7 +407,7 @@ define([
 			}
 
 			var newblock = doc.createElement(this.blockNodeForEnter);
-			newblock.innerHTML = this.bogusHtmlContent;
+			domAttr.set(newblock, "innerHTML", this.bogusHtmlContent);
 			this.removeTrailingBr(block.blockNode);
 			var endOffset = range.endOffset;
 			var node = range.endContainer;
@@ -530,7 +531,7 @@ define([
 					if(nodeToMove.nodeType == 1 || (nodeToMove.nodeType == 3 && nodeToMove.nodeValue)){
 						// Non-blank text and non-text nodes need to clear out that blank space
 						// before moving the contents.
-						newblock.innerHTML = "";
+						domConstruct.empty(newblock);
 					}
 					firstNodeMoved = nodeToMove;
 					while(nodeToMove){
@@ -618,7 +619,7 @@ define([
 				}
 			}
 			if(!para.childNodes.length){
-				para.innerHTML = this.bogusHtmlContent;
+				domAttr.set(para, "innerHTML", this.bogusHtmlContent);
 			}
 		}
 	});
