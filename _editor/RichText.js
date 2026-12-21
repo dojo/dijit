@@ -515,28 +515,67 @@ define([
 			});
 
 			// Attach iframe to document, and set the initial (blank) content.
-			var src = this._getIframeDocTxt().replace(/\\/g, "\\\\").replace(/'/g, "\\'"),
-				s;
+			var docTxt = this._getIframeDocTxt();
+			if(has("ie") < 11){
+				// IE10 and earlier: a javascript: URL writes the document, and the onload attribute of its <body> calls
+				// _loadFunc() (see _getIframeDocTxt()).  IE doesn't enforce a Content Security Policy's script-src.
+				var src = docTxt.replace(/\\/g, "\\\\").replace(/'/g, "\\'");
 
-			// IE10 and earlier will throw an "Access is denied" error when attempting to access the parent frame if
-			// document.domain has been set, unless the child frame also has the same document.domain set. In some
-			// cases, we can only set document.domain while the document is being constructed using open/write/close;
-			// attempting to set it later results in a different "This method can't be used in this context" error.
-			// However, in at least IE9-10, sometimes the parent.window check will succeed and the access failure will
-			// only happen later when trying to access frameElement, so there is an additional check and fix there
-			// as well. See #17529
-			if (has("ie") < 11) {
-				s = 'javascript:document.open();try{parent.window;}catch(e){document.domain="' + document.domain + '";}' +
+				// IE10 and earlier will throw an "Access is denied" error when attempting to access the parent frame if
+				// document.domain has been set, unless the child frame also has the same document.domain set. In some
+				// cases, we can only set document.domain while the document is being constructed using open/write/close;
+				// attempting to set it later results in a different "This method can't be used in this context" error.
+				// However, in at least IE9-10, sometimes the parent.window check will succeed and the access failure will
+				// only happen later when trying to access frameElement, so there is an additional check and fix there
+				// as well. See #17529
+				var s = 'javascript:document.open();try{parent.window;}catch(e){document.domain="' + document.domain + '";}' +
 					'document.write(\'' + src + '\');document.close()';
-			}
-			else {
-				s = "javascript: '" + src + "'";
-			}
 
-			// Attach to document before setting the content, to avoid problem w/iframe running in
-			// wrong security context (IE9 and IE11), see #16633.
-			this.editingArea.appendChild(ifr);
-			ifr.src = s;
+				// Attach to document before setting the content, to avoid problem w/iframe running in
+				// wrong security context (IE9), see #16633.
+				this.editingArea.appendChild(ifr);
+				ifr.src = s;
+			}else{
+				// IE11 and other browsers: the iframe shows an empty document when it's attached to the document: when
+				// the editor is created in the document, when it's placed there later, and when its DOM node is moved,
+				// which also clears the iframe's contents.  Write the document after that load event, because a document
+				// written during it gets no load event, and call _loadFunc() when the written document has loaded.
+				// A javascript: URL that holds the document, and an onload attribute that calls _loadFunc(), are both
+				// blocked on pages whose Content Security Policy doesn't allow inline script.
+				var writeDoc = function(){
+					var doc = ifr.contentWindow.document,
+						// a page that enforces Trusted Types only accepts TrustedHTML for document.write()
+						trustedTypesPolicy = has("config-trustedTypesPolicy");
+					doc.open();	// removes the window's event listeners, so add the load listener afterwards
+					var w = ifr.contentWindow;
+					on.once(w, "load", function(){
+						if(ifr._loadFunc){
+							ifr._loadFunc(w);
+						}
+					});
+					doc.write(trustedTypesPolicy ? trustedTypesPolicy.createHTML(docTxt) : docTxt);
+					doc.close();
+				};
+				this._iframeLoadHandle = on(ifr, "load", lang.hitch(this, function(){
+					this.defer(function(){
+						var empty;
+						try{
+							empty = ifr._loadFunc && !ifr.contentWindow.document.getElementById("dijitEditorBody");
+						}catch(e){
+							// the iframe was removed, or navigated to another origin
+						}
+						if(empty){
+							writeDoc();
+						}
+					});
+				}));
+				this.editingArea.appendChild(ifr);
+				if(has("trident")){
+					// IE11: an empty javascript: URL, set after attaching the iframe to avoid the wrong security
+					// context (IE11), see #16633.  Other browsers: no src, which gives an empty about:blank document.
+					ifr.src = "javascript:''";
+				}
+			}
 
 			// TODO: this is a guess at the default line-height, kinda works
 			if(dn.nodeName === "LI"){
@@ -625,56 +664,58 @@ define([
 
 			return [
 				"<!DOCTYPE html>",
-				"<html lang='" + language + "'" + (this.isLeftToRight() ? "" : " dir='rtl'") + ">\n",
-				"<head>\n",
-				"<meta http-equiv='Content-Type' content='text/html'>\n",
+				"<html lang='" + language + "'" + (this.isLeftToRight() ? "" : " dir='rtl'") + ">",
+				"<head>",
+				"<meta http-equiv='Content-Type' content='text/html'>",
 				title ? "<title>" + string.escape(title) + "</title>" : "",
-				"<style>\n",
-				"\tbody,html {\n",
-				"\t\tbackground:transparent;\n",
-				"\t\tpadding: 1px 0 0 0;\n",
-				"\t\tmargin: -1px 0 0 0;\n", // remove extraneous vertical scrollbar on safari and firefox
-				"\t}\n",
-				"\tbody,html,#dijitEditorBody { outline: none; }",
+				"<style>",
+				"body,html {",
+				"background:transparent;",
+				"padding: 1px 0 0 0;",
+				"margin: -1px 0 0 0;", // remove extraneous vertical scrollbar on safari and firefox
+				"}",
+				"body,html,#dijitEditorBody { outline: none; }",
 
 				// Set <body> to expand to full size of editor, so clicking anywhere will work.
 				// Except in auto-expand mode, in which case the editor expands to the size of <body>.
 				// Also determine how scrollers should be applied.  In autoexpand mode (height = "") no scrollers on y at all.
 				// But in fixed height mode we want both x/y scrollers.
 				// Scrollers go on <body> since it's been set to height: 100%.
-				"html { height: 100%; width: 100%; overflow: hidden; }\n",	// scroll bar is on #dijitEditorBody, shouldn't be on <html>
-				this.height ? "\tbody,#dijitEditorBody { height: 100%; width: 100%; overflow: auto; }\n" :
-					"\tbody,#dijitEditorBody { min-height: " + this.minHeight + "; width: 100%; overflow-x: auto; overflow-y: hidden; }\n",
+				"html { height: 100%; width: 100%; overflow: hidden; }",	// scroll bar is on #dijitEditorBody, shouldn't be on <html>
+				this.height ? "body,#dijitEditorBody { height: 100%; width: 100%; overflow: auto; }" :
+					"body,#dijitEditorBody { min-height: " + this.minHeight + "; width: 100%; overflow-x: auto; overflow-y: hidden; }",
 
 				// TODO: left positioning will cause contents to disappear out of view
 				//	   if it gets too wide for the visible area
-				"\tbody{\n",
-				"\t\ttop:0px;\n",
-				"\t\tleft:0px;\n",
-				"\t\tright:0px;\n",
-				"\t\tfont:", font, ";\n",
-				((this.height || has("opera")) ? "" : "\t\tposition: fixed;\n"),
-				"\t\tline-height:", lineHeight, ";\n",
-				"\t}\n",
-				"\tp{ margin: 1em 0; }\n",
+				"body{",
+				"top:0px;",
+				"left:0px;",
+				"right:0px;",
+				"font:", font, ";",
+				((this.height || has("opera")) ? "" : "position: fixed;"),
+				"line-height:", lineHeight, ";",
+				"}",
+				"p{ margin: 1em 0; }",
 
-				"\tli > ul:-moz-first-node, li > ol:-moz-first-node{ padding-top: 1.2em; }\n",
+				"li > ul:-moz-first-node, li > ol:-moz-first-node{ padding-top: 1.2em; }",
 				// Can't set min-height in IE>=9, it puts layout on li, which puts move/resize handles.
 				// Also can't set it on Edge, as it leads to strange behavior where hitting the return key
 				// doesn't start a new list item.
-				(has("ie") || has("trident") || has("edge") ? "" : "\tli{ min-height:1.2em; }\n"),
-				"</style>\n",
-				this._applyEditingAreaStyleSheets(), "\n",
-				"</head>\n<body role='application'",
+				(has("ie") || has("trident") || has("edge") ? "" : "li{ min-height:1.2em; }"),
+				"</style>",
+				this._applyEditingAreaStyleSheets(),
+				"</head><body role='application'",
 				title ? " aria-label='" + string.escape(title) + "'" : "",
 
-				// Onload handler fills in real editor content.
+				// IE10 and earlier: onload handler fills in real editor content.
 				// On IE9, sometimes onload is called twice, and the first time frameElement is null (test_FullScreen.html)
 				// On IE9-10, it is also possible that accessing window.parent in the initial creation of the
 				// iframe DOM will succeed, but trying to access window.frameElement will fail, in which case we
 				// *can* set the domain without a "This method can't be used in this context" error. See #17529
-				"onload='try{frameElement && frameElement._loadFunc(window,document)}catch(e){document.domain=\"" + document.domain + "\";frameElement._loadFunc(window,document)}' ",
-				"style='" + userStyle + "'>", html, "</body>\n</html>"
+				// Other browsers call _loadFunc() from the iframe's load event instead, see open().
+				has("ie") < 11 ?
+					" onload='try{frameElement && frameElement._loadFunc(window,document)}catch(e){document.domain=\"" + document.domain + "\";frameElement._loadFunc(window,document)}'" : "",
+				" style='" + userStyle + "'>", html, "</body></html>"
 			].join(""); // String
 		},
 
@@ -1794,6 +1835,10 @@ define([
 			if(this._iframeRegHandle){
 				this._iframeRegHandle.remove();
 				delete this._iframeRegHandle;
+			}
+			if(this._iframeLoadHandle){
+				this._iframeLoadHandle.remove();
+				delete this._iframeLoadHandle;
 			}
 
 			if(this.textarea){
