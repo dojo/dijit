@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="utf-8">
+	<!-- The page has a Content Security Policy without 'unsafe-inline', so it doesn't allow javascript: URLs
+		or inline event handlers. The nonce lets the inline scripts below run and 'strict-dynamic' lets the
+		loader add its scripts. The editor's iframe gets the same policy. -->
+	<meta http-equiv="Content-Security-Policy" content="script-src 'nonce-dijit-test' 'strict-dynamic'">
+	<title>Editor on a page with a Content Security Policy</title>
+	<script nonce="dijit-test">
+		var cspViolations = [];
+		function recordViolation(e){
+			cspViolations.push(e.violatedDirective + ": " + e.blockedURI + " " + (e.sample || ""));
+		}
+		document.addEventListener("securitypolicyviolation", recordViolation);
+		var dojoConfig = {
+			async: true,
+			locale: "en-us",
+			has: { "csp-restrictions": true }
+		};
+	</script>
+	<script nonce="dijit-test" src="../../../dojo/dojo.js"></script>
+	<script nonce="dijit-test">
+		require([
+			"doh/runner",
+			"dojo/aspect",
+			"dojo/dom",
+			"dojo/dom-construct",
+			"dijit/Editor",
+			"dijit/_editor/plugins/Print",
+			"dojo/domReady!"
+		], function(doh, aspect, dom, domConstruct, Editor){
+
+			var editor;
+
+			// Violations in the editor's iframe (and the print window) are reported to its own document.
+			function watch(win){
+				win.document.addEventListener("securitypolicyviolation", recordViolation);
+			}
+
+			function isJavascriptUrl(url){
+				return /^\s*javascript:/i.test(url || "");
+			}
+
+			// Violations are reported asynchronously, so check them a little later.
+			function later(d, check){
+				setTimeout(d.getTestCallback(check), 500);
+				return d;
+			}
+
+			doh.register("Editor", [
+				{
+					name: "load",
+					timeout: 5000,
+					runTest: function(){
+						editor = new Editor({
+							value: "<p>initial content</p>",
+							extraPlugins: ["print"]
+						}, domConstruct.create("div", null, dom.byId("editorWrapper")));
+						editor.startup();
+						doh.f(isJavascriptUrl(editor.iframe.getAttribute("src")), "iframe has a javascript: src");
+						var d = new doh.Deferred();
+						editor.onLoadDeferred.then(function(){
+							watch(editor.window);
+							later(d, function(){
+								doh.is([], cspViolations);
+								doh.t(editor.isLoaded, "isLoaded");
+								doh.is("initial content", editor.editNode.textContent);
+								doh.is("<p>initial content</p>", editor.get("value"));
+							});
+						});
+						return d;
+					}
+				},
+				{
+					name: "type and read the value",
+					timeout: 5000,
+					runTest: function(){
+						editor.set("value", "<p>hello</p>");
+						editor.focus();
+						editor.execCommand("selectall");
+						editor.document.execCommand("insertText", false, "typed text");
+						return later(new doh.Deferred(), function(){
+							doh.t(/typed text/.test(editor.get("value")), "value: " + editor.get("value"));
+							doh.is([], cspViolations);
+						});
+					}
+				},
+				{
+					name: "reparent",
+					timeout: 5000,
+					runTest: function(){
+						// Moving the editor reloads its iframe with an empty document: the editor has to write its
+						// document again and load the content into it.
+						editor.set("value", "<p>updated content</p>");
+						var d = new doh.Deferred(),
+							oldDocument = editor.document,
+							handle = aspect.after(editor, "onLoad", function(){
+								handle.remove();
+								watch(editor.window);
+								later(d, function(){
+									doh.t(editor.document !== oldDocument, "editor has a new document");
+									doh.t(editor.document === editor.iframe.contentDocument, "editor uses the iframe's document");
+									doh.is("<p>updated content</p>", editor.get("value"));
+									doh.is("updated content", editor.iframe.contentDocument.body.textContent);
+									doh.is([], cspViolations);
+								});
+							});
+						domConstruct.place(dom.byId("editorWrapper"), "anchorDiv", "before");
+						return d;
+					}
+				},
+				{
+					name: "print",
+					timeout: 5000,
+					runTest: function(){
+						var print, opened = [], printed = [];
+						for(var i = 0; i < editor._plugins.length; i++){
+							if(editor._plugins[i] && editor._plugins[i].command === "print"){
+								print = editor._plugins[i];
+							}
+						}
+						doh.t(print, "print plugin");
+						doh.f(print.button.get("disabled"), "print button disabled");
+						editor.set("value", "<p>print me</p>");
+
+						// Don't open a real print dialog. Some browsers print the editor's iframe, others
+						// (Chrome) open a window with the content: use a same-origin iframe in its place, which
+						// gets this page's policy the way a new about:blank window does.
+						editor.window.print = function(){
+							printed.push(editor.document.body.textContent);
+						};
+						var realOpen = window.open;
+						window.open = function(url){
+							opened.push(url);
+							var frame = domConstruct.create("iframe", { style: "display: none" }, document.body);
+							if(url){
+								frame.src = url;
+							}
+							var win = frame.contentWindow;
+							watch(win);
+							win.print = function(){
+								printed.push(win.document.body.textContent);
+							};
+							win.close = function(){};
+							return win;
+						};
+						try{
+							print._print();
+						}finally{
+							window.open = realOpen;
+						}
+						return later(new doh.Deferred(), function(){
+							doh.is(1, printed.length, "printed");
+							doh.t(/print me/.test(printed[0]), "printed: " + printed[0]);
+							for(var i = 0; i < opened.length; i++){
+								doh.f(isJavascriptUrl(opened[i]), "window.open url: " + opened[i]);
+							}
+							doh.is([], cspViolations);
+						});
+					}
+				},
+				{
+					name: "destroy",
+					runTest: function(){
+						editor.destroy();
+					}
+				}
+			]);
+
+			doh.run();
+		});
+	</script>
+</head>
+<body class="claro">
+	<div id="anchorDiv">This is the anchor div.</div>
+	<div id="editorWrapper"></div>
+</body>
+</html>
