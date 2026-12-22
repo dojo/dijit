@@ -275,6 +275,22 @@
 								t.is(programmaticDisabled.disabled, true);
 							}
 						},
+						function test_updateOption_proto(t){
+							var sel = new Select({
+								options: [
+									{ label: 'foo', value: 'foo' },
+									{ label: 'bar', value: 'bar' }
+								],
+								"aria-label":"updateOption __proto__"
+							});
+							sel.placeAt('testProgramatic');
+							sel.updateOption(JSON.parse('{"value": "foo", "label": "FOO", "__proto__": {"disabled": true}}'));
+							var opt = sel.getOptions({ value: 'foo' });
+							t.is("FOO", opt.label);
+							t.t(Object.getPrototypeOf(opt) === Object.prototype, "option prototype should be unchanged");
+							t.f(opt.disabled, "disabled should not be inherited from __proto__");
+							sel.destroy();
+						},
 						function test_setOptions(t){
 							programmatic.set('options', data2.items);
 							programmatic.reset();
