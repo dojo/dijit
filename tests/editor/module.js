@@ -10,6 +10,7 @@ define(["doh/main", "require", "dojo/sniff"], function(doh, require, has){
 	doh.register("editor.Editor_stylesheet", require.toUrl("./Editor_stylesheet.html"), 999999);
 	doh.register("editor.html", require.toUrl("./html.html"), 999999);
 	doh.register("editor.Editor_csp", require.toUrl("./Editor_csp.html"), 999999);
+	doh.register("editor.Editor_trustedTypes", require.toUrl("./Editor_trustedTypes.html"), 999999);
 
 	// Base editor functionality
 	if(test_robot){

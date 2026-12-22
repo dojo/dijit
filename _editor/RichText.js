@@ -6,7 +6,7 @@ define([
 	"dojo/dom", // dom.byId
 	"dojo/dom-attr", // domAttr.set or get
 	"dojo/dom-class", // domClass.add domClass.remove
-	"dojo/dom-construct", // domConstruct.create domConstruct.destroy domConstruct.place
+	"dojo/dom-construct", // domConstruct.create domConstruct.destroy domConstruct.empty domConstruct.place
 	"dojo/dom-geometry", // domGeometry.position
 	"dojo/dom-style", // domStyle.getComputedStyle domStyle.set
 	"dojo/_base/kernel", // kernel.deprecated, kernel.locale
@@ -364,7 +364,7 @@ define([
 				// relying on the initial content being contained within the target
 				// domNode.
 				html = this.value;
-				dn.innerHTML = "";
+				domConstruct.empty(dn);
 			}else if(dn.nodeName && dn.nodeName.toLowerCase() == "textarea"){
 				// if we were created from a textarea, then we need to create a
 				// new editing harness node.
@@ -415,14 +415,14 @@ define([
 				}
 			}else{
 				html = htmlapi.getChildrenHtml(dn);
-				dn.innerHTML = "";
+				domConstruct.empty(dn);
 			}
 			this.value = html;
 
 			// If we're a list item we have to put in a blank line to force the
 			// bullet to nicely align at the top of text
 			if(dn.nodeName && dn.nodeName === "LI"){
-				dn.innerHTML = " <br>";
+				domAttr.set(dn, "innerHTML", " <br>");
 			}
 
 			// Construct the editor div structure.
@@ -1610,7 +1610,7 @@ define([
 				html = this._preFilterContent(html);
 				var node = this.isClosed ? this.domNode : this.editNode;
 
-				node.innerHTML = html;
+				domAttr.set(node, "innerHTML", html);
 				this._preDomFilterContent(node);
 			}
 
@@ -1854,7 +1854,7 @@ define([
 				this.domNode = this.textarea;
 			}else{
 				// Note that this destroys the iframe
-				this.domNode.innerHTML = this.value;
+				domAttr.set(this.domNode, "innerHTML", this.value);
 			}
 			delete this.iframe;
 
@@ -2222,7 +2222,10 @@ define([
 				//so we delete the selection instead in this case
 				this.selection.remove(); // FIXME
 			}else{
-				rv = this.document.execCommand("inserthtml", false, argument);
+				// a page that enforces Trusted Types only accepts TrustedHTML for the inserthtml command
+				var trustedTypesPolicy = has("config-trustedTypesPolicy");
+				rv = this.document.execCommand("inserthtml", false,
+					trustedTypesPolicy ? trustedTypesPolicy.createHTML(argument) : argument);
 			}
 			return rv;
 		},
@@ -2936,7 +2939,7 @@ define([
 							domStyle.set(breaker, style, argument);
 							this.selection.remove();
 							domConstruct.destroy(extraSpan);
-							breaker.innerHTML = "&#160;";	// &nbsp;
+							domAttr.set(breaker, "innerHTML", "&#160;");	// &nbsp;
 							this.selection.selectElement(breaker);
 							this.focus();
 						}else{
