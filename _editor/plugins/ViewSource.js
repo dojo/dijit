@@ -517,8 +517,10 @@ define([
 			}
 			walk(container);
 
-			// Preserve the original formatting unless the parser itself may have dropped
-			// something we filter, e.g. a <body onload="..."> tag or an unfinished script.
+			// Return the filtered HTML if walk() removed a node or attribute.
+			// The parser may also have dropped markup like <body onload="..."> before
+			// walk() saw it.  Check the source so we don't put that markup back.
+			// Otherwise return the original string to preserve its formatting.
 			if(changed || (this.stripScripts && /<\s*(no)?script|(java|vb)script:/i.test(html)) ||
 					(this.stripIFrames && /<\s*iframe/i.test(html)) ||
 					(this.stripEventHandlers && /[\s"'\/]on[^\s=>"'\/]*\s*=/i.test(html))){

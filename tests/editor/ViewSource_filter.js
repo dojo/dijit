@@ -26,6 +26,13 @@ define(["doh/main", "dojo/_base/array", "dijit/_editor/plugins/ViewSource"], fun
 			var html = '<a href="&#106;avascript:window.marker = 1">x</a>';
 			doh.is('<a>x</a>', plugin._filter(html));
 		},
+		function javascriptUrlWithTabsAndNewlines(){
+			// Use a character reference so the HTML parser preserves the carriage return.
+			array.forEach(["\t", "\n", "&#13;"], function(separator){
+				var html = '<a href="java' + separator + 'script:">x</a>';
+				doh.is('<a>x</a>', plugin._filter(html), html);
+			});
+		},
 		function javascriptUrlInSvg(){
 			var html = '<svg><a xlink:href="javascript:window.marker = 1"><text>x</text></a></svg>';
 			doh.is('<svg><a><text>x</text></a></svg>', plugin._filter(html));
