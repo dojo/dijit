@@ -220,7 +220,11 @@ define([
 				var oldOpt = this.getOptions({ value: i.value }), k;
 				if(oldOpt){
 					for(k in i){
-						oldOpt[k] = i[k];
+						// Skip __proto__ (an ordinary own key in JSON.parse() output): assigning it
+						// replaces the prototype of the stored option rather than setting a property on it.
+						if(k !== "__proto__"){
+							oldOpt[k] = i[k];
+						}
 					}
 				}
 			}, this);
