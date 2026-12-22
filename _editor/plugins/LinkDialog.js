@@ -161,8 +161,8 @@ define([
 				}
 
 				// Build up the dual check for http/https/file:, and mailto formats.
-				this._urlRegExp = new RegExp("^" + this.urlRegExp + "$", "i");
-				this._emailRegExp = new RegExp("^" + this.emailRegExp + "$", "i");
+				this._urlRegExp = new RegExp("^(?:" + this.urlRegExp + ")$", "i");
+				this._emailRegExp = new RegExp("^(?:" + this.emailRegExp + ")$", "i");
 				this._urlInput.isValid = lang.hitch(this, function(){
 					// Function over-ride of isValid to test if the input matches a url or a mailto style link.
 					var value = this._urlInput.get("value");
