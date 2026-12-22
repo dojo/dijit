@@ -1,4 +1,4 @@
-define(["doh/main", "require", "dojo/sniff"], function(doh, require, has){
+define(["doh/main", "require", "dojo/sniff", "./ViewSource_filter"], function(doh, require, has){
 
 	var test_robot = has("trident") || has("ff") || has("chrome") < 45;
 

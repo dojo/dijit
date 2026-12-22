@@ -446,85 +446,85 @@ define([
 			})));
 		},
 
-		_stripScripts: function(html){
+		_isScriptUrl: function(/*String*/ value){
 			// summary:
-			//		Strips out script tags from the HTML used in editor.
-			// html: String
-			//		The HTML to filter
+			//		Returns true if the value is a javascript: or vbscript: URL.  Like the URL
+			//		parser, ignores leading control characters and spaces and any tab or newline.
 			// tags:
 			//		private
-			if(html){
-				// Look for closed and unclosed (malformed) script attacks.
-				html = html.replace(/<\s*script[^>]*>((.|\s)*?)<\\?\/\s*script\s*>/ig, "");
-				html = html.replace(/<\s*script\b([^<>]|\s)*>?/ig, "");
-				html = html.replace(/<[^>]*=(\s|)*[("|')]javascript:[^$1][(\s|.)]*[$1][^>]*>/ig, "");
-			}
-			return html;
-		},
-
-		_stripComments: function(html){
-			// summary:
-			//		Strips out comments from the HTML used in editor.
-			// html: String
-			//		The HTML to filter
-			// tags:
-			//		private
-			if(html){
-				html = html.replace(/<!--(.|\s){1,}?-->/g, "");
-			}
-			return html;
-		},
-
-		_stripIFrames: function(html){
-			// summary:
-			//		Strips out iframe tags from the content, to avoid iframe script
-			//		style injection attacks.
-			// html: String
-			//		The HTML to filter
-			// tags:
-			//		private
-			if(html){
-				html = html.replace(/<\s*iframe[^>]*>((.|\s)*?)<\\?\/\s*iframe\s*>/ig, "");
-			}
-			return html;
-		},
-
-		_stripEventHandlers: function (html) {
-			if(html){
-				// Find all tags that contain an event handler attribute (an on* attribute).
-				var matches = html.match(/<[a-z]+?\b(.*?on.*?(['"]).*?\2.*?)+>/gim);
-				if(matches){
-					for(var i = 0, l = matches.length; i < l; i++){
-						// For each tag, remove only the event handler attributes.
-						var match = matches[i];
-						var replacement = match.replace(/\s+on[a-z]*\s*=\s*(['"])(.*?)\1/igm, "");
-						html = html.replace(match, replacement);
-					}
-				}
-			}
-			return html;
+			return /^(javascript|vbscript):/i.test(value.replace(/^[\u0000-\u0020]+|[\t\n\r]+/g, ""));
 		},
 
 		_filter: function(html){
 			// summary:
-			//		Internal function to perform some filtering on the HTML.
-			// html: String
-			//		The HTML to filter
+			//		Apply the enabled filters in one pass through an inert document.
 			// tags:
 			//		private
-			if(html){
-				if(this.stripScripts){
-					html = this._stripScripts(html);
+			if(!html || !(this.stripScripts || this.stripComments || this.stripIFrames || this.stripEventHandlers)){
+				return html;
+			}
+
+			var container = document.implementation.createHTMLDocument("").body,
+				plugin = this, changed = false;
+			domAttr.set(container, "innerHTML", html);
+
+			function get(node, name){
+				if(!(node instanceof HTMLFormElement)){
+					return node[name];
 				}
-				if(this.stripComments){
-					html = this._stripComments(html);
+				// Only forms need special handling.  For example, <input name="nextSibling">
+				// hides form.nextSibling, so read the DOM property from its prototype.
+				var proto = node, descriptor;
+				while(!descriptor && (proto = Object.getPrototypeOf(proto))){
+					descriptor = Object.getOwnPropertyDescriptor(proto, name);
 				}
-				if(this.stripIFrames){
-					html = this._stripIFrames(html);
+				return descriptor && (descriptor.get ? descriptor.get.call(node) : descriptor.value);
+			}
+
+			function removeAttribute(attr, name){
+				if(plugin.stripEventHandlers && /^on/i.test(attr.name)){
+					return true;
 				}
-				if(this.stripEventHandlers){
-					html = this._stripEventHandlers(html);
+				// SVG animations can set href to any value in their list.
+				return plugin.stripScripts && (plugin._isScriptUrl(attr.value) ||
+					((name == "animate" || name == "set") && /(javascript|vbscript):/i.test(attr.value.replace(/[\t\n\r]+/g, ""))));
+			}
+
+			function walk(parent){
+				var node = get(parent, "firstChild"), next, name, attributes;
+				while(node){
+					next = get(node, "nextSibling");
+					name = get(node, "nodeName").toLowerCase();
+					// The browser parses noscript differently when scripts are enabled.
+					if((plugin.stripScripts && (name == "script" || name == "noscript")) ||
+							(plugin.stripComments && name == "#comment") ||
+							(plugin.stripIFrames && name == "iframe")){
+						get(parent, "removeChild").call(parent, node);
+						changed = true;
+					}else{
+						attributes = get(node, "attributes");
+						for(var i = attributes ? attributes.length - 1 : -1; i >= 0; i--){
+							if(removeAttribute(attributes[i], name)){
+								get(node, "removeAttributeNode").call(node, attributes[i]);
+								changed = true;
+							}
+						}
+						// The children of a <template> are in its content fragment.
+						walk(name == "template" && node.content ? node.content : node);
+					}
+					node = next;
 				}
+			}
+			walk(container);
+
+			// Return the filtered HTML if walk() removed a node or attribute.
+			// The parser may also have dropped markup like <body onload="..."> before
+			// walk() saw it.  Check the source so we don't put that markup back.
+			// Otherwise return the original string to preserve its formatting.
+			if(changed || (this.stripScripts && /<\s*(no)?script|(java|vb)script:/i.test(html)) ||
+					(this.stripIFrames && /<\s*iframe/i.test(html)) ||
+					(this.stripEventHandlers && /[\s"'\/]on[^\s=>"'\/]*\s*=/i.test(html))){
+				return container.innerHTML;
 			}
 			return html;
 		},
