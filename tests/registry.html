@@ -64,6 +64,30 @@
 					doh.is(3, registry.findWidgets(win.body()).length);
 					doh.is(1, registry.findWidgets(dom.byId("threeWrapper")).length);
 				},
+				function idsMatchingObjectPrototypeMembers(){
+					doh.is(undefined, registry.byId("constructor"), "byId(constructor)");
+					doh.is(undefined, registry.byId("toString"), "byId(toString)");
+					doh.is(undefined, registry.byId("__proto__"), "byId(__proto__)");
+
+					var node = document.createElement("div");
+					node.setAttribute("widgetId", "toString");
+					doh.is(undefined, registry.byNode(node), "byNode()");
+					doh.is(undefined, registry.getEnclosingWidget(node), "getEnclosingWidget()");
+
+					var length = registry.length,
+						widgets = array.map(["constructor", "toString", "__proto__"], function(id){
+							return new foo({id: id});
+						});
+					doh.is(length + 3, registry.length, "length after registering");
+					array.forEach(widgets, function(w){
+						doh.is(w, registry.byId(w.id), "byId(" + w.id + ")");
+					});
+					array.forEach(widgets, function(w){
+						w.destroy();
+					});
+					doh.is(length, registry.length, "length after destroying");
+					doh.is(undefined, registry.byId("constructor"), "byId(constructor) after destroy");
+				},
 				function destroy(){
 					registry.byId("two").destroy();
 					registry.byId("four").destroy();

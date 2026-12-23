@@ -7,7 +7,7 @@ define([
 	// module:
 	//		dijit/registry
 
-	var _widgetTypeCtr = {}, hash = {};
+	var _widgetTypeCtr = {}, hash = Object.create(null);
 
 	var registry =  {
 		// summary:

@@ -776,7 +776,7 @@ define([
 				this.persist = false;
 			}
 
-			this._itemNodesMap = {};
+			this._itemNodesMap = Object.create(null);
 
 			if(!this.cookieName && this.id){
 				this.cookieName = this.id + "SaveStateCookie";

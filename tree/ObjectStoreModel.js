@@ -61,7 +61,7 @@ define([
 			lang.mixin(this, args);
 
 			// Map from id of each parent node to array of its children, or to Promise for that array of children.
-			this.childrenCache = {};
+			this.childrenCache = Object.create(null);
 		},
 
 		// =======================================================================

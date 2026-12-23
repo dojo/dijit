@@ -1137,6 +1137,51 @@
 				}
 			});
 
+			doh.register("ids matching Object.prototype members", {
+				name: "create",
+				timeout: 10000,
+				runTest: function(){
+					var ids = ["constructor", "toString", "__proto__"],
+						protoData = [{id: "root", name: "root"}].concat(array.map(ids, function(id){
+							return {id: id, name: "name " + id, parent: "root"};
+						}));
+					protoData.push({id: "child of __proto__", name: "grandchild", parent: "__proto__"});
+
+					var protoStore = new Memory({
+						data: protoData
+					});
+					protoStore.getChildren = function(object){
+						return this.query({parent: this.getIdentity(object)});
+					};
+
+					var protoModel = new ObjectStoreModel({
+						store: protoStore,
+						query: {id: "root"}
+					});
+					var protoTree = new Tree({
+						id: "protoIdsTree",
+						model: protoModel
+					}).placeAt(win.body());
+					protoTree.startup();
+
+					return protoTree.expandAll().then(function(){
+						var children = protoTree.rootNode.getChildren();
+						doh.is(3, children.length, "number of children");
+						array.forEach(ids, function(id, i){
+							doh.is("name " + id, children[i].label, "label of " + id);
+							var nodes = protoTree.getNodesByItem(id);
+							doh.is(1, nodes.length, "getNodesByItem(" + id + ")");
+							doh.is(children[i], nodes[0], "getNodesByItem(" + id + ") returns the node");
+						});
+						doh.is("grandchild", protoTree.getNodesByItem("__proto__")[0].getChildren()[0].label,
+							"child of __proto__ item");
+
+						protoTree.destroy();
+						protoModel.destroy();
+					});
+				}
+			});
+
 			// Repeat of suite in Tree_a11y.html, but here to run against ObjectStoreModel instead of TreeStoreModel.
 			var myTree_before = document.createElement("input");
 			doh.register("destroy and focus", [
