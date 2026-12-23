@@ -48,6 +48,50 @@
 					}
 				},
 				{
+					name: "href= and src= in other attributes",
+					runTest: function(){
+						// The editor used to copy the text after href= or src= out of the title or alt attribute.
+						var html = '<a title="see href=x\tname=y\t">a</a><img alt="see src=x\ttitle=y\t" />';
+						editor.set("value", html);
+						var link = editor.editNode.getElementsByTagName("a")[0],
+							img = editor.editNode.getElementsByTagName("img")[0];
+						doh.f(link.getAttribute("name"), "link name");
+						doh.f(img.getAttribute("title"), "image title");
+						doh.is(html, editor.get("value"));
+
+						html = '<a title="see href=foo bar">b</a>';
+						editor.set("value", html);
+						doh.is(html, editor.get("value"));
+					}
+				},
+				{
+					name: "relative URLs",
+					runTest: function(){
+						var html = '<a href="../a.html?b=1&amp;c=2">a</a><img src="d/e.png" />';
+						editor.set("value", html);
+						doh.is(html, editor.get("value"));
+						doh.is("../a.html?b=1&c=2",
+							editor.editNode.getElementsByTagName("a")[0].getAttribute("_djrealurl"));
+						doh.is("d/e.png", editor.editNode.getElementsByTagName("img")[0].getAttribute("_djrealurl"));
+					}
+				},
+				{
+					name: "relative URLs in inserted HTML",
+					runTest: function(){
+						editor.set("value", '<a href="a.html" id="old">a</a>');
+						// As the browser does when the link is cut and pasted.
+						var old = editor.editNode.getElementsByTagName("a")[0];
+						old.setAttribute("href", "https://example.com/a.html");
+						editor.focus();
+						editor.execCommand("inserthtml", '<a href="b.html" id="new">b</a>');
+						var links = editor.editNode.getElementsByTagName("a");
+						doh.is(2, links.length);
+						for(var i = 0; i < links.length; i++){
+							doh.is(links[i].id == "old" ? "a.html" : "b.html", links[i].getAttribute("_djrealurl"), links[i].id);
+						}
+					}
+				},
+				{
 					name: "get value of unloaded editor",
 					runTest: function(){
 						var tmpEditor = new Editor({ value: "test editor value"});

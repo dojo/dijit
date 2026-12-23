@@ -178,9 +178,9 @@ define([
 			// Push in the builtin filters now, making them the first executed, but not over-riding anything
 			// users passed in.  See: #6062
 			this.contentPreFilters = [
-				lang.trim,	// avoid IE10 problem hitting ENTER on last line when there's a trailing \n.
-				lang.hitch(this, "_preFixUrlAttributes")
+				lang.trim	// avoid IE10 problem hitting ENTER on last line when there's a trailing \n.
 			].concat(this.contentPreFilters);
+			this.contentDomPreFilters = [lang.hitch(this, "_preFixUrlAttributes")].concat(this.contentDomPreFilters);
 			if(has("mozilla")){
 				this.contentPreFilters = [this._normalizeFontStyle].concat(this.contentPreFilters);
 				this.contentPostFilters = [this._removeMozBogus].concat(this.contentPostFilters);
@@ -1921,15 +1921,26 @@ define([
 				.replace(/<(\/)?em([ \>])/gi, '<$1i$2'); // String
 		},
 
-		_preFixUrlAttributes: function(/* String */ html){
+		_preFixUrlAttributes: function(/*DomNode*/ dom, /*Boolean?*/ onlyNew){
 			// summary:
-			//		Pre-filter to do fixing to href attributes on `<a>` and `<img>` tags
+			//		Pre-filter to save the original href of `<a>` nodes and src of `<img>` nodes in _djrealurl.
+			//		The browser can change them to absolute URLs later, for example when they are cut and pasted.
+			//		This has to work on the nodes.  Text that looks like href=... or src=... can also be inside
+			//		of another attribute's value, where changing the HTML string could end that value.
+			// onlyNew:
+			//		Skip nodes that already have a _djrealurl.
 			// tags:
 			//		private
-			return html.replace(/(?:(<a(?=\s).*?\shref=)("|')(.*?)\2)|(?:(<a\s.*?href=)([^"'][^ >]+))/gi,
-				'$1$4$2$3$5$2 _djrealurl=$2$3$5$2')
-				.replace(/(?:(<img(?=\s).*?\ssrc=)("|')(.*?)\2)|(?:(<img\s.*?src=)([^"'][^ >]+))/gi,
-				'$1$4$2$3$5$2 _djrealurl=$2$3$5$2'); // String
+			function save(tag, attr){
+				array.forEach(dom.getElementsByTagName(tag), function(node){
+					var url = node.getAttribute(attr);
+					if(url && !(onlyNew && node.getAttribute("_djrealurl"))){
+						node.setAttribute("_djrealurl", url);
+					}
+				});
+			}
+			save("a", "href");
+			save("img", "src");
 		},
 
 		/*****************************************************************************
@@ -2227,6 +2238,7 @@ define([
 				rv = this.document.execCommand("inserthtml", false,
 					trustedTypesPolicy ? trustedTypesPolicy.createHTML(argument) : argument);
 			}
+			this._preFixUrlAttributes(this.editNode, true);
 			return rv;
 		},
 
