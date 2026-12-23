@@ -664,7 +664,7 @@ define([
 
 			return [
 				"<!DOCTYPE html>",
-				"<html lang='" + language + "'" + (this.isLeftToRight() ? "" : " dir='rtl'") + ">",
+				"<html lang='" + string.escape(language) + "'" + (this.isLeftToRight() ? "" : " dir='rtl'") + ">",
 				"<head>",
 				"<meta http-equiv='Content-Type' content='text/html'>",
 				title ? "<title>" + string.escape(title) + "</title>" : "",
@@ -683,7 +683,7 @@ define([
 				// Scrollers go on <body> since it's been set to height: 100%.
 				"html { height: 100%; width: 100%; overflow: hidden; }",	// scroll bar is on #dijitEditorBody, shouldn't be on <html>
 				this.height ? "body,#dijitEditorBody { height: 100%; width: 100%; overflow: auto; }" :
-					"body,#dijitEditorBody { min-height: " + this.minHeight + "; width: 100%; overflow-x: auto; overflow-y: hidden; }",
+					"body,#dijitEditorBody { min-height: " + String(this.minHeight).replace(/[;{}<>]/g, "") + "; width: 100%; overflow-x: auto; overflow-y: hidden; }",
 
 				// TODO: left positioning will cause contents to disappear out of view
 				//	   if it gets too wide for the visible area
@@ -715,7 +715,7 @@ define([
 				// Other browsers call _loadFunc() from the iframe's load event instead, see open().
 				has("ie") < 11 ?
 					" onload='try{frameElement && frameElement._loadFunc(window,document)}catch(e){document.domain=\"" + document.domain + "\";frameElement._loadFunc(window,document)}'" : "",
-				" style='" + userStyle + "'>", html, "</body></html>"
+				" style='" + string.escape(userStyle) + "'>", html, "</body></html>"
 			].join(""); // String
 		},
 
@@ -738,7 +738,7 @@ define([
 			while((url = files[i++])){
 				var abstring = (new _Url(ownerWindow.location, url)).toString();
 				this.editingAreaStyleSheets.push(abstring);
-				text += '<link rel="stylesheet" type="text/css" href="' + abstring + '"/>';
+				text += '<link rel="stylesheet" type="text/css" href="' + string.escape(abstring) + '"/>';
 			}
 			return text;
 		},
