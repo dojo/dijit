@@ -423,6 +423,61 @@
 						}
 					},
 					{
+						name: "Anchor Tag: Test script urls ending in localhost are invalid.",
+						timeout: 20000,
+						setUp: function(){
+							value = editor.get("value");
+						},
+						runTest: function(){
+							var d = new doh.Deferred();
+
+							// Focus on the editor window
+							editor.focus();
+							robot.mouseMoveAt(editor.iframe, 1000, 1);
+							robot.mouseClick({left:true}, 500);
+
+							robot.mouseMoveAt(ldPlugin.button.domNode, 500, 1);
+							robot.mouseClick({left:true}, 500);
+
+							var url;
+							robot.sequence(d.getTestErrback(function(){
+								url = registry.byId(ldPlugin._uniqueId + "_urlInput");
+								var bad = [
+									"javascript:alert(1)",
+									"javascript:alert(document.domain)//localhost",
+									"data:text/html,<svg onload=alert(1)>localhost",
+									"mailto:a@b.com\" onmouseover=x"
+								];
+								var good = [
+									"http://example.com",
+									"https://a.b/c?d#e",
+									"/relative/path",
+									"./x",
+									"mailto:a@b.com",
+									"localhost"
+								];
+								var i;
+								for(i = 0; i < bad.length; i++){
+									url.set("value", bad[i]);
+									doh.f(url.isValid(), "invalid: " + bad[i]);
+								}
+								for(i = 0; i < good.length; i++){
+									url.set("value", good[i]);
+									doh.t(url.isValid(), "valid: " + good[i]);
+								}
+							}),2000);
+							robot.mouseMoveAt(function(){ return registry.byId(ldPlugin._uniqueId + "_cancelButton").domNode; }, 500, 1);
+							robot.mouseClick({left:true}, 500);
+							robot.sequence(d.getTestCallback(function(){
+								doh.is(value, editor.get("value"), "Verify the contents have not changed.");
+							}), 1000);
+							return d;
+						},
+						tearDown: function(){
+							if(editor){editor.set("value", value);}
+						}
+					},
+					{
 						name: "Anchor Tag: Test mailto url.",
 						timeout: 20000,
 						setUp: function(){
