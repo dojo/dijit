@@ -626,6 +626,28 @@
 				});
 			}
 
+			doh.register("name attribute escaping", [
+				function normalName(){
+					var f = new dijit.form.Form({ name: "myname" });
+					doh.is("myname", f.domNode.getAttribute("name"));
+					f.destroy();
+				},
+				function nameWithQuoteCannotInjectAttribute(){
+					var evil = "x' data-marker='1",
+						f = new dijit.form.Form({ name: evil });
+					doh.f(f.domNode.hasAttribute("data-marker"), "no injected attribute");
+					doh.is(evil, f.domNode.getAttribute("name"));
+					f.destroy();
+				},
+				function nameWithDoubleQuoteCannotInjectAttribute(){
+					var evil = 'x" data-marker="1',
+						f = new dijit.form.Form({ name: evil });
+					doh.f(f.domNode.hasAttribute("data-marker"), "no injected attribute");
+					doh.is(evil, f.domNode.getAttribute("name"));
+					f.destroy();
+				}
+			]);
+
 			doh.run();
 		});
 

@@ -94,6 +94,87 @@
 				}
 			]);
 
+			function makeEditor(props){
+				var ed = new Editor(props, domConstruct.create("div", null, document.body));
+				ed.startup();
+				return ed.onLoadDeferred.then(function(){ return ed; });
+			}
+
+			doh.register("iframe document escaping", [
+				{
+					name: "legitimate values",
+					timeout: 5000,
+					runTest: function(){
+						return makeEditor({ style: "font-family: serif", lang: "fr", minHeight: "1em", height: "" }).then(function(ed){
+							var doc = ed.document;
+							doh.is("fr", doc.documentElement.getAttribute("lang"));
+							doh.is("serif", doc.body.style.fontFamily);
+							doh.t(doc.getElementsByTagName("style")[0].textContent.indexOf("min-height: 1em;") >= 0, "min-height retained");
+							ed.destroy();
+						});
+					}
+				},
+				{
+					name: "calc() minHeight still accepted",
+					timeout: 5000,
+					runTest: function(){
+						return makeEditor({ minHeight: "calc(1em + 2px)", height: "" }).then(function(ed){
+							var doc = ed.document;
+							doh.t(doc.getElementsByTagName("style")[0].textContent.indexOf("min-height: calc(1em + 2px);") >= 0, "calc retained");
+							ed.destroy();
+						});
+					}
+				},
+				{
+					name: "style cannot inject attributes",
+					timeout: 5000,
+					runTest: function(){
+						return makeEditor({ style: "font-family:a' data-marker='1" }).then(function(ed){
+							doh.f(ed.document.body.hasAttribute("data-marker"));
+							ed.destroy();
+						});
+					}
+				},
+				{
+					name: "lang cannot inject attributes",
+					timeout: 5000,
+					runTest: function(){
+						var evil = "en' data-marker='1";
+						return makeEditor({ lang: evil }).then(function(ed){
+							var root = ed.document.documentElement;
+							doh.f(root.hasAttribute("data-marker"));
+							doh.is(evil, root.getAttribute("lang"));
+							ed.destroy();
+						});
+					}
+				},
+				{
+					name: "styleSheets cannot inject attributes",
+					timeout: 5000,
+					runTest: function(){
+						return makeEditor({ styleSheets: 'x.css" data-marker="1' }).then(function(ed){
+							var links = ed.document.getElementsByTagName("link");
+							doh.t(links.length > 0, "link present");
+							for(var i = 0; i < links.length; i++){
+								doh.f(links[i].hasAttribute("data-marker"));
+							}
+							ed.destroy();
+						});
+					}
+				},
+				{
+					name: "minHeight cannot escape its declaration",
+					timeout: 5000,
+					runTest: function(){
+						return makeEditor({ minHeight: "1em}body{--marker:1", height: "" }).then(function(ed){
+							var doc = ed.document;
+							doh.is("", doc.defaultView.getComputedStyle(doc.body).getPropertyValue("--marker").replace(/\s/g, ""));
+							ed.destroy();
+						});
+					}
+				}
+			]);
+
 			doh.register("destroy", [
 				{
 					name: "destroy the editor",
