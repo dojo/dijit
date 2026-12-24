@@ -92,6 +92,33 @@
 					}
 				},
 				{
+					name: "_djrealurl is used for the same URL only",
+					runTest: function(){
+						// The browser made the URL absolute (cut and paste), so the original is restored.
+						editor.set("value", '<a href="a.html">a</a><img src="d/e.png" />');
+						doh.is('<a href="a.html">a</a><img src="d/e.png" />', editor.get("value"));
+						// A _djrealurl in the content that points somewhere else is not used.
+						var inputs = [
+							'<a href="" _djrealurl="javascript:alert(1)">x</a>',
+							'<img src="" _djrealurl="javascript:alert(1)" />',
+							'<area href="http://a/" _djrealurl="javascript:alert(1)" />',
+							'<a href="http://safe/" _djrealurl="javascript:alert(1)">x</a>'
+						];
+						for(var i = 0; i < inputs.length; i++){
+							editor.set("value", inputs[i]);
+							var value = editor.get("value");
+							doh.f(/javascript:/i.test(value), value);
+							doh.t(/(href|src)="(http:\/\/safe\/|http:\/\/a\/)?"/.test(value), value);
+						}
+						editor.set("value", "<p>x</p>");
+						editor.focus();
+						editor.execCommand("selectall");
+						editor.execCommand("inserthtml", '<a href="http://safe/" _djrealurl="javascript:alert(1)">y</a>');
+						doh.f(/javascript:/i.test(editor.get("value")), editor.get("value"));
+						doh.t(/href="http:\/\/safe\/"/.test(editor.get("value")), editor.get("value"));
+					}
+				},
+				{
 					name: "get value of unloaded editor",
 					runTest: function(){
 						var tmpEditor = new Editor({ value: "test editor value"});

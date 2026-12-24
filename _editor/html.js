@@ -24,6 +24,22 @@ define([
 		return str; // string
 	};
 
+	function realUrl(/*DomNode*/ node, /*String*/ attrName){
+		// summary:
+		//		Returns the value of the _djrealurl attribute if it is applicable to the node's href/src attribute,
+		//		otherwise returns null.  _djrealurl is only set on `<a>` and `<img>` nodes, to preserve the original
+		//		(often relative) URL that the browser may later turn into an absolute URL.  It is only used if it refers
+		//		to the same URL as the current attribute, since content can carry its own _djrealurl attribute.
+		var real = node.getAttribute("_djrealurl"),
+			lName = node.nodeName.toLowerCase();
+		if(!real || !((lName === "a" && attrName === "href") || (lName === "img" && attrName === "src"))){
+			return null;
+		}
+		var a = node.ownerDocument.createElement("a");
+		a.href = real;
+		return a.href === node[attrName] ? real : null;
+	}
+
 	exports.getNodeHtml = function(/*DomNode*/ node){
 		// summary:
 		//		Return string representing HTML for node and it's children
@@ -63,9 +79,7 @@ define([
 							(!has("dom-attributes-specified-flag") || attr.specified) && !(n in attrhash)){    // workaround repeated attributes bug in IE8 (LinkDialog test)
 							var v = attr.value;
 							if(n == 'src' || n == 'href'){
-								if(node.getAttribute('_djrealurl')){
-									v = node.getAttribute('_djrealurl');
-								}
+								v = realUrl(node, n) || v;
 							}
 							if(has("ie") === 8 && n === "style"){
 								v = v.replace("HEIGHT:", "height:").replace("WIDTH:", "width:");
@@ -90,8 +104,9 @@ define([
 								var key = attr.substring(0, idx);
 								if(key.substr(0, 3) != '_dj'){
 									if(key == 'src' || key == 'href'){
-										if(node.getAttribute('_djrealurl')){
-											attrarray.push([key, node.getAttribute('_djrealurl')]);
+										var real = realUrl(node, key);
+										if(real){
+											attrarray.push([key, real]);
 											return;
 										}
 									}
