@@ -6,7 +6,7 @@
 
 	<title>Container</title>
 
-	<script src="boilerplate.js"></script>
+	<script src="boilerplate.js" data-strict-csp="true"></script>
 
 	<script type="text/javascript">
 		require([
@@ -159,6 +159,8 @@
 					}
 				}
 			]);
+
+			doh.register("strict CSP", noBlockedStyles);
 
 			doh.run();
 		});

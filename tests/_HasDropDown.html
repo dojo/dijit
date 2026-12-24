@@ -3,7 +3,7 @@
 <head>
 <title>_HasDropDown unit test</title>
 
-<script type="text/javascript" src="boilerplate.js"></script>
+<script type="text/javascript" src="boilerplate.js" data-strict-csp="true"></script>
 
 <script type="text/javascript">
 require([
@@ -275,6 +275,8 @@ require([
 			doh.is(0, require("dijit/popup")._stack.length, "popup was closed");
 		}
 	]);
+
+	doh.register("strict CSP", noBlockedStyles);
 
 	doh.run();
 });

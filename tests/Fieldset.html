@@ -3,7 +3,7 @@
 <head>
 	<title>Fieldset Widget Automated (non-robot) Tests</title>
 
-	<script type="text/javascript" src="boilerplate.js"></script>
+	<script type="text/javascript" src="boilerplate.js" data-strict-csp="true"></script>
 
 	<script type="text/javascript">
 		require([
@@ -42,6 +42,8 @@
 				})).placeAt(document.body);
 				doh.t(!!fsProg, "widget created");
 			});
+
+			doh.register("strict CSP", noBlockedStyles);
 
 			doh.run();
 		});
