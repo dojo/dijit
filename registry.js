@@ -1,13 +1,16 @@
 define([
 	"dojo/_base/array", // array.forEach array.map
 	"dojo/_base/window", // win.body
+	"dojo/has",
 	"./main"	// dijit._scopeName
-], function(array, win, dijit){
+], function(array, win, has, dijit){
+
+	has.add("object-create", typeof Object.create == "function");
 
 	// module:
 	//		dijit/registry
 
-	var _widgetTypeCtr = {}, hash = Object.create(null);
+	var _widgetTypeCtr = {}, hash = has("object-create") ? Object.create(null) : {};
 
 	var registry =  {
 		// summary:

@@ -5,8 +5,11 @@ define([
 	"dojo/Deferred",
 	"dojo/_base/lang", // lang.hitch
 	"dojo/when",
+	"dojo/has",
 	"../Destroyable"
-], function(array, aspect, declare, Deferred, lang, when, Destroyable){
+], function(array, aspect, declare, Deferred, lang, when, has, Destroyable){
+
+	has.add("object-create", typeof Object.create == "function");
 
 	// module:
 	//		dijit/tree/ObjectStoreModel
@@ -61,7 +64,7 @@ define([
 			lang.mixin(this, args);
 
 			// Map from id of each parent node to array of its children, or to Promise for that array of children.
-			this.childrenCache = Object.create(null);
+			this.childrenCache = has("object-create") ? Object.create(null) : {};
 		},
 
 		// =======================================================================
