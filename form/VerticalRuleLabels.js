@@ -12,8 +12,10 @@ define([
 
 		templateString: '<div class="dijitRuleContainer dijitRuleContainerV dijitRuleLabelsContainer dijitRuleLabelsContainerV"></div>',
 
-		_positionPrefix: '<div class="dijitRuleLabelContainer dijitRuleLabelContainerV" style="top:',
-		_labelPrefix: '"><span class="dijitRuleLabel dijitRuleLabelV">',
+		_markClass: "dijitRuleLabelContainer dijitRuleLabelContainerV",
+		_positionProperty: "top",
+		_labelPrefix: '<span class="dijitRuleLabel dijitRuleLabelV">',
+		_labelSuffix: '</span>',
 
 		_calcPosition: function(pos){
 			// Overrides HorizontalRuleLabel._calcPosition()
