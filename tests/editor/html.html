@@ -25,6 +25,13 @@
 					var html = htmlAPI.getNodeHtml(dom.byId("djrealurl"));
 					html = html.replace(/\s+/g, " ").replace(/>\s*</g, "><");
 					doh.is('<div id="djrealurl"><a href="real">hi</a><img alt="" src="real" /></div>', html);
+				},
+				function djrealurl_other(){
+					var html = htmlAPI.getNodeHtml(dom.byId("djrealurl_other"));
+					html = html.replace(/\s+/g, " ").replace(/>\s*</g, "><");
+					doh.f(/javascript:/.test(html), html);
+					doh.is('<div id="djrealurl_other"><a href="">a</a><a href="http://safe/">b</a>' +
+						'<img alt="" src="http://safe/i.png" /><area href="http://safe/" /></div>', html);
 				}
 			]);
 
@@ -105,8 +112,18 @@ testing tag closure: br, hr, etc close with /> but others like <span> close with
 src and href attributes get converted to _djrealurl, which is dropped
 -->
 <div id="djrealurl">
-<a href="javascript:1" _djrealurl="real">hi</a>
-<img alt="" src="javascript:1" _djrealurl="real">
+<a href="./real" _djrealurl="real">hi</a>
+<img alt="" src="./real" _djrealurl="real">
+</div>
+
+<!--
+a _djrealurl that is not the same URL as href/src is ignored, also on other elements
+-->
+<div id="djrealurl_other">
+<a href="" _djrealurl="javascript:1">a</a>
+<a href="http://safe/" _djrealurl="javascript:1">b</a>
+<img alt="" src="http://safe/i.png" _djrealurl="javascript:1">
+<area href="http://safe/" _djrealurl="javascript:1">
 </div>
 
 <div id="specialchars">
