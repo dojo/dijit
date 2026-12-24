@@ -5,7 +5,7 @@
 
 	<title>_WidgetBase lifecycle unit test</title>
 
-	<script src="boilerplate.js"></script>
+	<script src="boilerplate.js" data-strict-csp="true"></script>
 
 	<script type="text/javascript">
 		require([
@@ -143,6 +143,8 @@
 				var t = new Test({ foo: "blah" });
 				doh.is("baz", t.foo);
 			});
+
+			doh.register("strict CSP", noBlockedStyles);
 
 			doh.run();
 		});

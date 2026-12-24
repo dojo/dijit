@@ -5,7 +5,7 @@
 
 	<title>dijit/registry unit test</title>
 
-	<script src="boilerplate.js"></script>
+	<script src="boilerplate.js" data-strict-csp="true"></script>
 
 	<script type="text/javascript">
 		require([
@@ -95,6 +95,8 @@
 					doh.is(names.join(" "), "bob your");
 				}
 			]);
+
+			doh.register("strict CSP", noBlockedStyles);
 
 			doh.run();
 		});
