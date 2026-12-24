@@ -123,6 +123,11 @@ define([
 		buildRendering: function(){
 			this.inherited(arguments);
 
+			// children are hidden until expand().   A custom template without a containerNode has domNode there.
+			if(this.containerNode != this.domNode){
+				this.containerNode.style.display = "none";
+			}
+
 			// set expand icon for leaf
 			this._setExpando();
 

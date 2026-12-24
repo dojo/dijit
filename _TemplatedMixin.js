@@ -19,6 +19,9 @@ define([
 		// templateString: [protected] String
 		//		A string that represents the widget template.
 		//		Use in conjunction with dojo.cache() to load from a file.
+		//
+		//		Don't put style attributes in it, because a Content Security Policy without 'unsafe-inline' in
+		//		style-src blocks them.   Use CSS classes, or set the style of the node in buildRendering().
 		templateString: null,
 
 		// templatePath: [protected deprecated] String

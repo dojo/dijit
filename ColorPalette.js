@@ -97,13 +97,13 @@ define([
 		// node for showing the border (called dijitPaletteImg for back-compat), and dijitColorPaletteSwatch
 		// for showing the color.
 		template: "<span class='dijitInline dijitPaletteImg'>" +
-			"<img src='${blankGif}' alt='${alt}' title='${title}' class='dijitColorPaletteSwatch' style='background-color: ${color}'/>" +
+			"<img src='${blankGif}' alt='${alt}' title='${title}' class='dijitColorPaletteSwatch'/>" +
 			"</span>",
 
 		// Template for each cell in high contrast mode.  Each cell contains an image with the whole palette,
 		// but scrolled and clipped to show the correct color only
-		hcTemplate: "<span class='dijitInline dijitPaletteImg' style='position: relative; overflow: hidden; height: 12px; width: 14px;'>" +
-			"<img src='${image}' alt='${alt}' title='${title}' style='position: absolute; left: ${left}px; top: ${top}px; ${size}'/>" +
+		hcTemplate: "<span class='dijitInline dijitPaletteImg'>" +
+			"<img src='${image}' alt='${alt}' title='${title}'/>" +
 			"</span>",
 
 		// _imagePaths: [protected] Map
@@ -138,7 +138,7 @@ define([
 		},
 
 		fillCell: function(/*DOMNode*/ cell, /*String*/ blankGif){
-			var html = string.substitute(has("highcontrast") ? this.hcTemplate : this.template, {
+			var highContrast = has("highcontrast"), vars = {
 				// substitution variables for normal mode
 				color: this.toHex(),
 				blankGif: blankGif,
@@ -150,9 +150,18 @@ define([
 				left: this._col * -20 - 5,
 				top: this._row * -20 - 5,
 				size: this.palette == "7x10" ? "height: 145px; width: 206px" : "height: 64px; width: 86px"
-			});
+			};
 
-			domConstruct.place(html, cell);
+			var node = domConstruct.place(string.substitute(highContrast ? this.hcTemplate : this.template, vars), cell);
+
+			// Set the styles here rather than in the templates, because a Content Security Policy without
+			// 'unsafe-inline' in style-src blocks style attributes.
+			if(highContrast){
+				node.style.cssText = "position: relative; overflow: hidden; height: 12px; width: 14px;";
+				node.firstChild.style.cssText = string.substitute("position: absolute; left: ${left}px; top: ${top}px; ${size}", vars);
+			}else{
+				node.firstChild.style.backgroundColor = vars.color;
+			}
 		}
 	});
 

@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html>
+<head>
+	<meta charset="utf-8">
+	<!-- The page has a Content Security Policy without 'unsafe-inline' in style-src: the browser ignores style
+		attributes in HTML (templates, innerHTML) and reports them. Styles set through node.style still work.
+		The page doesn't use boilerplate.js, because that writes a <style> element. -->
+	<meta http-equiv="Content-Security-Policy" content="style-src 'self' 'report-sample'">
+	<title>Widgets on a page whose Content Security Policy doesn't allow inline styles</title>
+	<link rel="stylesheet" href="../themes/dijit.css">
+	<script>
+		var cspViolations = [];
+		document.addEventListener("securitypolicyviolation", function(e){
+			cspViolations.push(e.violatedDirective + ": " + (e.sample || e.blockedURI));
+		});
+		var dojoConfig = {
+			async: true,
+			isDebug: true,
+			locale: "en-us"
+		};
+	</script>
+	<script src="../../dojo/dojo.js"></script>
+	<script>
+		require([
+			"doh/runner",
+			"dojo/_base/array", "dojo/dom-construct", "dojo/dom-style", "dojo/has", "dojo/query", "dojo/store/Memory",
+			"dijit/Calendar", "dijit/CheckedMenuItem", "dijit/ColorPalette", "dijit/ConfirmDialog", "dijit/Fieldset",
+			"dijit/InlineEditBox", "dijit/Menu", "dijit/MenuBar", "dijit/MenuItem", "dijit/PopupMenuBarItem",
+			"dijit/PopupMenuItem", "dijit/ProgressBar", "dijit/TitlePane", "dijit/Toolbar", "dijit/ToolbarSeparator",
+			"dijit/TooltipDialog", "dijit/Tree", "dijit/tree/ObjectStoreModel",
+			"dijit/form/Button", "dijit/form/CheckBox", "dijit/form/ComboBox", "dijit/form/ComboButton",
+			"dijit/form/DateTextBox", "dijit/form/DropDownButton", "dijit/form/HorizontalRule",
+			"dijit/form/HorizontalRuleLabels", "dijit/form/HorizontalSlider", "dijit/form/NumberSpinner",
+			"dijit/form/Select", "dijit/form/Textarea", "dijit/form/TimeTextBox", "dijit/form/VerticalRule",
+			"dijit/form/VerticalRuleLabels", "dijit/form/VerticalSlider",
+			"dijit/layout/AccordionContainer", "dijit/layout/BorderContainer", "dijit/layout/ContentPane",
+			"dijit/layout/TabContainer",
+			"dojo/domReady!"
+		], function(doh, array, domConstruct, domStyle, has, query, Memory,
+					Calendar, CheckedMenuItem, ColorPalette, ConfirmDialog, Fieldset,
+					InlineEditBox, Menu, MenuBar, MenuItem, PopupMenuBarItem,
+					PopupMenuItem, ProgressBar, TitlePane, Toolbar, ToolbarSeparator,
+					TooltipDialog, Tree, ObjectStoreModel,
+					Button, CheckBox, ComboBox, ComboButton,
+					DateTextBox, DropDownButton, HorizontalRule,
+					HorizontalRuleLabels, HorizontalSlider, NumberSpinner,
+					Select, Textarea, TimeTextBox, VerticalRule,
+					VerticalRuleLabels, VerticalSlider,
+					AccordionContainer, BorderContainer, ContentPane,
+					TabContainer){
+
+			function place(){
+				return domConstruct.create("div", null, document.body);
+			}
+
+			// Computed style of a node
+			function css(node, name){
+				return domStyle.getComputedStyle(node)[name];
+			}
+
+			// The value that node.style has for each child of a node
+			function childStyles(node, name){
+				return array.map(node.childNodes, function(child){
+					return child.style[name];
+				});
+			}
+
+			// Test that calls create(), then checks that the policy didn't block a style, then calls check() with the
+			// widget that create() returned.  Violations are reported asynchronously, so it checks a little later.
+			function widgetTest(name, create, check){
+				return {
+					name: name,
+					timeout: 5000,
+					runTest: function(){
+						var d = new doh.Deferred();
+						cspViolations = [];
+						var widget = create();
+						setTimeout(d.getTestCallback(function(){
+							doh.is([], cspViolations, "styles blocked by the policy");
+							if(check){
+								check(widget);
+							}
+							widget.destroyRecursive();
+						}), 200);
+						return d;
+					}
+				};
+			}
+
+			doh.register("inline styles", [
+				{
+					// makes sure that the other tests can fail
+					name: "the policy blocks style attributes in HTML",
+					timeout: 5000,
+					runTest: function(){
+						var d = new doh.Deferred();
+						cspViolations = [];
+						var node = domConstruct.create("div", { innerHTML: "<p style='position: absolute'>text</p>" }, place());
+						setTimeout(d.getTestCallback(function(){
+							if("onsecuritypolicyviolation" in document){
+								doh.is(1, cspViolations.length, "reported");
+								doh.is("static", css(node.firstChild, "position"));
+							}else{
+								console.log("This browser doesn't report violations; checking only how the widgets look");
+							}
+						}), 200);
+						return d;
+					}
+				},
+
+				widgetTest("Menu", function(){
+					var menu = new Menu({}, place()), popup = new Menu({});
+					popup.addChild(new MenuItem({ label: "in popup" }));
+					menu.addChild(new MenuItem({ label: "item" }));
+					menu.addChild(new MenuItem({ label: "with accelKey", accelKey: "Ctrl+S" }));
+					menu.addChild(new CheckedMenuItem({ label: "checked", checked: true }));
+					menu.addChild(new PopupMenuItem({ label: "with popup", popup: popup }));
+					menu.startup();
+					return menu;
+				}, function(menu){
+					var items = menu.getChildren();
+					doh.is(["none", "table-cell", "none", "none"], array.map(items, function(item){
+						return css(item.accelKeyNode, "display");
+					}), "accelKeyNode");
+					items[2].set("accelKey", "Ctrl+C");
+					doh.is("table-cell", css(items[2].accelKeyNode, "display"));
+					doh.is("hidden", css(items[0].arrowWrapper, "visibility"));
+					doh.is("visible", css(items[3].arrowWrapper, "visibility"));
+				}),
+
+				widgetTest("ComboButton", function(){
+					var button = new ComboButton({ label: "button", dropDown: new Menu({}) }, place());
+					button.startup();
+					return button;
+				}, function(button){
+					doh.is("none", css(button.valueNode.parentNode, "display"));
+				}),
+
+				widgetTest("ComboBox", function(){
+					var box = new ComboBox({
+						store: new Memory({ data: [{ id: 1, name: "one" }, { id: 2, name: "two" }] }),
+						searchDelay: 0
+					}, place());
+					box.startup();
+					box.loadAndOpenDropDown();
+					return box;
+				}, function(box){
+					doh.t(box._opened, "opened");
+					doh.is("hidden", css(box.dropDown.domNode, "overflowX"));
+					doh.is("auto", css(box.dropDown.domNode, "overflowY"));
+				}),
+
+				widgetTest("HorizontalSlider", function(){
+					var slider = new HorizontalSlider({ value: 30 }, place());
+					slider.startup();
+					return slider;
+				}, function(slider){
+					doh.is("block", css(slider.incrementButton, "display"));
+					doh.is("block", css(slider.decrementButton, "display"));
+				}),
+
+				widgetTest("HorizontalSlider without buttons", function(){
+					var slider = new HorizontalSlider({ value: 30, showButtons: false }, place());
+					slider.startup();
+					return slider;
+				}, function(slider){
+					doh.is("none", css(slider.incrementButton, "display"));
+					doh.is("none", css(slider.decrementButton, "display"));
+				}),
+
+				widgetTest("VerticalSlider", function(){
+					var slider = new VerticalSlider({ value: 30 }, place());
+					slider.startup();
+					return slider;
+				}, function(slider){
+					doh.is("block", css(slider.incrementButton, "display"));
+					doh.is("block", css(slider.decrementButton, "display"));
+				}),
+
+				widgetTest("VerticalSlider without buttons", function(){
+					var slider = new VerticalSlider({ value: 30, showButtons: false }, place());
+					slider.startup();
+					return slider;
+				}, function(slider){
+					doh.is("none", css(slider.incrementButton, "display"));
+					doh.is("none", css(slider.decrementButton, "display"));
+					doh.is("top", css(slider.sliderHandle.parentNode, "verticalAlign"));
+				}),
+
+				widgetTest("HorizontalRule", function(){
+					return new HorizontalRule({ count: 5, ruleStyle: "border-color: rgb(1, 2, 3);" }, place());
+				}, function(rule){
+					doh.is(["0%", "25%", "50%", "75%", "100%"], childStyles(rule.domNode, "left"));
+					doh.is("rgb(1, 2, 3)", css(rule.domNode.lastChild, "borderRightColor"));
+					doh.is("dijitRuleMark dijitRuleMarkH", rule.domNode.lastChild.className);
+				}),
+
+				widgetTest("HorizontalRuleLabels right to left", function(){
+					return new HorizontalRuleLabels({ labels: ["a", "b", "c"], dir: "rtl" }, place());
+				}, function(labels){
+					doh.is(["100%", "50%", "0%"], childStyles(labels.domNode, "left"));
+					doh.is(["a", "b", "c"], array.map(query(".dijitRuleLabelH", labels.domNode), function(node){
+						return node.innerHTML;
+					}));
+				}),
+
+				widgetTest("VerticalRule", function(){
+					return new VerticalRule({ count: 1 }, place());
+				}, function(rule){
+					doh.is(["50%"], childStyles(rule.domNode, "top"));
+					doh.is("dijitRuleMark dijitRuleMarkV", rule.domNode.lastChild.className);
+				}),
+
+				widgetTest("HorizontalRuleLabels", function(){
+					return new HorizontalRuleLabels({ labels: ["a", "<b>b</b>", "c"], labelStyle: "color: rgb(1, 2, 3);" }, place());
+				}, function(labels){
+					doh.is(["0%", "50%", "100%"], childStyles(labels.domNode, "left"));
+					doh.is("rgb(1, 2, 3)", css(labels.domNode.firstChild, "color"));
+					doh.is("dijitRuleLabelContainer dijitRuleLabelContainerH", labels.domNode.firstChild.className);
+					doh.is(["a", "<b>b</b>", "c"], array.map(query(".dijitRuleLabelH", labels.domNode), function(node){
+						return node.innerHTML.toLowerCase();
+					}));
+				}),
+
+				widgetTest("VerticalRuleLabels", function(){
+					return new VerticalRuleLabels({ labels: ["a", "b", "c"] }, place());
+				}, function(labels){
+					doh.is(["100%", "50%", "0%"], childStyles(labels.domNode, "top"));
+					doh.is(["a", "b", "c"], array.map(query(".dijitRuleLabelV", labels.domNode), function(node){
+						return node.innerHTML;
+					}));
+				}),
+
+				widgetTest("ProgressBar", function(){
+					var bar = new ProgressBar({ value: 30 }, place());
+					bar.startup();
+					return bar;
+				}, function(bar){
+					doh.is("hidden", css(bar.internalProgress.lastChild, "visibility"));
+				}),
+
+				widgetTest("ColorPalette", function(){
+					return new ColorPalette({ palette: "3x4" }, place());
+				}, function(palette){
+					doh.is(["rgb(255, 255, 255)", "rgb(0, 255, 0)", "rgb(0, 128, 0)", "rgb(0, 0, 255)"],
+						array.map(query(".dijitColorPaletteSwatch", palette.domNode).slice(0, 4), function(node){
+							return css(node, "backgroundColor");
+						}));
+				}),
+
+				widgetTest("ColorPalette in high contrast mode", function(){
+					var highContrast = has("highcontrast");
+					has.add("highcontrast", true, false, true);
+					var palette = new ColorPalette({}, place());
+					has.add("highcontrast", highContrast, false, true);
+					return palette;
+				}, function(palette){
+					// the last cell shows the bottom right corner of an image of the whole palette
+					var wrapper = query(".dijitPaletteImg", palette.domNode).pop(),
+						image = wrapper.firstChild;
+					doh.is("hidden", css(wrapper, "overflowX"));
+					doh.is("14px", css(wrapper, "width"));
+					doh.is("absolute", css(image, "position"));
+					doh.is("-185px", css(image, "left"));
+					doh.is("-125px", css(image, "top"));
+					doh.is("206px", css(image, "width"));
+				}),
+
+				widgetTest("InlineEditBox without a value", function(){
+					var box = new InlineEditBox({ value: "" }, place());
+					box.startup();
+					return box;
+				}, function(box){
+					doh.t(/underline/.test(css(box.displayNode.firstChild, "textDecoration")), "underlined");
+				}),
+
+				{
+					name: "Tree",
+					timeout: 5000,
+					runTest: function(){
+						var d = new doh.Deferred();
+						cspViolations = [];
+						var tree = new Tree({
+							model: new ObjectStoreModel({
+								store: new Memory({
+									data: [
+										{ id: "root", name: "root" },
+										{ id: "folder", name: "folder", parent: "root" },
+										{ id: "leaf", name: "leaf", parent: "folder" }
+									],
+									getChildren: function(object){
+										return this.query({ parent: object.id });
+									}
+								}),
+								query: { id: "root" }
+							})
+						}, place());
+						tree.startup();
+						tree.onLoadDeferred.then(function(){
+							var folder = tree.rootNode.getChildren()[0];
+							doh.is("none", css(folder.containerNode, "display"), "before expand");
+							doh.is("absolute", css(tree.indentDetector, "position"));
+							doh.is("-10000px", css(tree.indentDetector, "top"));
+							doh.t(tree.indentDetector.offsetWidth > 0, "indentDetector has a width");
+							return tree._expandNode(folder).then(function(){
+								setTimeout(d.getTestCallback(function(){
+									doh.is([], cspViolations, "styles blocked by the policy");
+									doh.is("block", css(folder.containerNode, "display"), "after expand");
+									tree.destroyRecursive();
+								}), 200);
+							});
+						}).then(null, function(e){
+							d.errback(e);
+						});
+						return d;
+					}
+				},
+
+				widgetTest("TabContainer", function(){
+					var tabs = new TabContainer({ style: { width: "300px", height: "100px" } }, place());
+					tabs.addChild(new ContentPane({ title: "one", content: "1" }));
+					tabs.addChild(new ContentPane({ title: "two", content: "2" }));
+					doh.is("hidden", css(tabs.tablist.domNode, "visibility"), "before startup");
+					tabs.startup();
+					return tabs;
+				}, function(tabs){
+					doh.is("visible", css(tabs.tablist.domNode, "visibility"), "after startup");
+				}),
+
+				widgetTest("AccordionContainer", function(){
+					var accordion = new AccordionContainer({ style: { width: "300px", height: "200px" }, duration: 0 }, place());
+					accordion.addChild(new ContentPane({ title: "one", content: "1" }));
+					accordion.addChild(new ContentPane({ title: "two", content: "2" }));
+					accordion.addChild(new ContentPane({ title: "three", content: "3" }));
+					accordion.startup();
+					return accordion;
+				}, function(accordion){
+					doh.is(["block", "none", "none"], array.map(query(".dijitAccordionChildWrapper", accordion.domNode), function(node){
+						return css(node, "display");
+					}));
+				}),
+
+				// Widgets that never had style attributes in their HTML
+				widgetTest("other widgets", function(){
+					var pane = new ContentPane({}, place()), bar = new MenuBar({}), toolbar = new Toolbar({}),
+						border = new BorderContainer({ style: { width: "300px", height: "100px" } });
+					bar.addChild(new PopupMenuBarItem({ label: "menu", popup: new Menu({}) }));
+					toolbar.addChild(new Button({ label: "button" }));
+					toolbar.addChild(new ToolbarSeparator());
+					border.addChild(new ContentPane({ region: "left", splitter: true }));
+					border.addChild(new ContentPane({ region: "center" }));
+					array.forEach([
+						bar, toolbar, border,
+						new Calendar({}),
+						new CheckBox({}),
+						new ConfirmDialog({ title: "dialog" }),
+						new DateTextBox({}),
+						new DropDownButton({ label: "button", dropDown: new TooltipDialog({ content: "content" }) }),
+						new Fieldset({ title: "fieldset" }),
+						new NumberSpinner({}),
+						new Select({ options: [{ label: "one", value: "1" }] }),
+						new Textarea({}),
+						new TimeTextBox({}),
+						new TitlePane({ title: "pane" })
+					], function(widget){
+						pane.addChild(widget);
+					});
+					pane.startup();
+					return pane;
+				})
+			]);
+
+			doh.run();
+		});
+	</script>
+</head>
+<body>
+</body>
+</html>

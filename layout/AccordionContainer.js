@@ -196,7 +196,8 @@ define([
 
 			// and then the actual content widget (changing it from prior-sibling to last-child),
 			// wrapped by a <div class=dijitAccordionChildWrapper>
-			this.containerNode = domConstruct.place("<div class='dijitAccordionChildWrapper' role='tabpanel' style='display:none'>", this.domNode);
+			this.containerNode = domConstruct.place("<div class='dijitAccordionChildWrapper' role='tabpanel'>", this.domNode);
+			this.containerNode.style.display = "none";
 			this.containerNode.setAttribute("aria-labelledby", this.button.id);
 
 			domConstruct.place(this.contentWidget.domNode, this.containerNode);

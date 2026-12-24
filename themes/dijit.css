@@ -515,6 +515,8 @@ div.dijitArrowButton {
 .dijitComboBoxMenu {
 	/* Drop down menu is implemented as <ul> <li/> <li/> ... but we don't want circles before each item */
 	list-style-type: none;
+	overflow: auto;
+	overflow-x: hidden;
 }
 .dijitSpinner .dijitSpinnerButtonContainer .dijitButtonNode {
 	/* dividing line between input area and up/down button(s) for ComboBox and Spinner */
@@ -729,6 +731,11 @@ div.dijitArrowButton {
 }
 .dj_ie6 .dijitProgressBarFull {
 	height:1.6em;
+}
+
+.dijitProgressBarSpacer {
+	/* invisible character that gives the finished portion its height */
+	visibility:hidden;
 }
 
 .dijitProgressBarTile {
@@ -1702,6 +1709,7 @@ div.dijitTabDisabled, .dj_ie div.dijitTabDisabled {
 }
 .dijitSliderMoveableV {
 	right:50%;
+	vertical-align:top;
 }
 
 .dj_a11y div.dijitSliderImageHandle,
@@ -1837,6 +1845,7 @@ div.dijitTabDisabled, .dj_ie div.dijitTabDisabled {
 
 .dijitSliderDecorationC,
 .dijitSliderDecorationV {
+	height: 100%;
 	position: relative; /* needed for IE+quirks+RTL+vertical (rendering bug) but add everywhere for custom styling consistency but this messes up IE horizontal sliders */
 }
 
@@ -1845,7 +1854,6 @@ div.dijitTabDisabled, .dj_ie div.dijitTabDisabled {
 }
 
 .dijitSliderDecorationV {
-	height: 100%;
 	white-space: nowrap;
 }
 

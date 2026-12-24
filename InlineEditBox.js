@@ -343,7 +343,7 @@ define([
 		//		The text that gets displayed when there is no value (so that the user has a place to click to edit)
 		noValueIndicator: has("ie") <= 6 ? // font-family needed on IE6 but it messes up IE8
 			"<span style='font-family: wingdings; text-decoration: underline;'>&#160;&#160;&#160;&#160;&#x270d;&#160;&#160;&#160;&#160;</span>" :
-			"<span style='text-decoration: underline;'>&#160;&#160;&#160;&#160;&#x270d;&#160;&#160;&#160;&#160;</span>", // &#160; == &nbsp;
+			"<u>&#160;&#160;&#160;&#160;&#x270d;&#160;&#160;&#160;&#160;</u>", // &#160; == &nbsp;
 
 		constructor: function(/*===== params, srcNodeRef =====*/){
 			// summary:

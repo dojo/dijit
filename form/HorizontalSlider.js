@@ -335,10 +335,7 @@ define([
 
 		buildRendering: function(){
 			this.inherited(arguments);
-			if(this.showButtons){
-				this.incrementButton.style.display = "";
-				this.decrementButton.style.display = "";
-			}
+			this.incrementButton.style.display = this.decrementButton.style.display = this.showButtons ? "" : "none";
 
 			// find any associated label element and add to slider focusnode.
 			var label = query('label[for="' + this.id + '"]');

@@ -45,6 +45,7 @@ define(["doh/main", "require", "dojo/sniff"], function(doh, require, has){
 	doh.register("NodeList-instantiate", require.toUrl("./NodeList-instantiate.html"), 999999);
 	doh.register("Destroyable", require.toUrl("./Destroyable.html"), 999999);
 	doh.register("trustedTypes", require.toUrl("./trustedTypes.html"), 999999);
+	doh.register("inlineStyles-csp", require.toUrl("./inlineStyles-csp.html"), 999999);
 	if(test_robot){
 		doh.register("robot.BgIframe", require.toUrl("./robot/BgIframe.html"), 999999);
 	}

@@ -91,6 +91,10 @@ define([
 			domAttr.set(this.containerNode, "id", label); // only needed for backward compat
 			if(this.accelKeyNode){
 				domAttr.set(this.accelKeyNode, "id", this.id + "_accel"); // only needed for backward compat
+				this.accelKeyNode.style.display = "none";	// until accelKey is set
+			}
+			if(this.arrowWrapper){
+				this.arrowWrapper.style.visibility = "hidden";	// PopupMenuItem shows it
 			}
 			dom.setSelectable(this.domNode, false);
 		},

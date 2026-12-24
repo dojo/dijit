@@ -67,6 +67,7 @@ define([
 		buildRendering: function(){
 			this.inherited(arguments);
 			var n = this.domNode;
+			n.style.visibility = "hidden";	// until onStartup()
 
 			this.scrollNode = this.tablistWrapper;
 			this._initButtons();
