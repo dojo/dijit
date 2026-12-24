@@ -67,16 +67,18 @@ define(["doh/main", "dojo/_base/array", "dijit/_editor/plugins/ViewSource"], fun
 			doh.is("a", plugin._filter('<tr onclick="x()"><td>a</td></tr>'));
 			doh.is("<p>a</p>", plugin._filter('<p>a</p><script src="x.js"'));
 		},
-		function markupThatChangesWhenParsedAgain(){
-			// The handlers are text inside of the <style> until the filtered HTML is parsed again.
-			array.forEach([
-				'<form><math><mtext></form><form><mglyph><style></math><img src=x onerror=x()>',
-				'<math><mtext><table><mglyph><style><math><table id="</table>"><img src=x onerror="x()">">'
-			], function(html){
-				var container = document.implementation.createHTMLDocument("").body;
-				container.innerHTML = plugin._filter(html);
-				doh.is(0, container.querySelectorAll("[onerror]").length, html);
-			});
+		function nestedFormChangesWhenParsedAgain(){
+			// At first the <img> is only text inside of the <style>.  When the filtered HTML is parsed again,
+			// the inner <form> is dropped, the <style> ends earlier, and the <img> becomes a real element.
+			var html = '<form><math><mtext></form><form><mglyph><style></math><img src=x onerror=x()>';
+			doh.is('<form><math><mtext><mglyph><style></style></mglyph></mtext></math><img src="x"></form>',
+				plugin._filter(html));
+		},
+		function tableChangesWhenParsedAgain(){
+			// Same as above, but here the parser moves the <mglyph> out of the <table>.
+			var html = '<math><mtext><table><mglyph><style></math><img src=x onerror=x()>';
+			doh.is('<math><mtext><mglyph><style></style></mglyph></mtext></math><img src="x"><table></table>',
+				plugin._filter(html));
 		},
 		function comments(){
 			doh.is("<p>a</p><p>b</p>", plugin._filter("<p>a</p><!-- Hello,\n this is a comment! --><p>b</p>"));
