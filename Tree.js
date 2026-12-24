@@ -41,6 +41,8 @@ define([
 			a11yclick, focus, registry, manager, _Widget, _TemplatedMixin, _Container, _Contained, _CssStateMixin, _KeyNavMixin,
 			treeNodeTemplate, treeTemplate, TreeStoreModel, ForestStoreModel, _dndSelector){
 
+	has.add("object-create", typeof Object.create == "function");
+
 	// module:
 	//		dijit/Tree
 
@@ -776,7 +778,7 @@ define([
 				this.persist = false;
 			}
 
-			this._itemNodesMap = {};
+			this._itemNodesMap = has("object-create") ? Object.create(null) : {};
 
 			if(!this.cookieName && this.id){
 				this.cookieName = this.id + "SaveStateCookie";
