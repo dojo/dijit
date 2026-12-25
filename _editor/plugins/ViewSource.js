@@ -457,7 +457,7 @@ define([
 
 		_filter: function(html){
 			// summary:
-			//		Apply the enabled filters in one pass through an inert document.
+			//		Apply the enabled filters to the nodes of an inert document.
 			// tags:
 			//		private
 			if(!html || !(this.stripScripts || this.stripComments || this.stripIFrames || this.stripEventHandlers)){
@@ -465,8 +465,7 @@ define([
 			}
 
 			var container = document.implementation.createHTMLDocument("").body,
-				plugin = this, changed = false;
-			domAttr.set(container, "innerHTML", html);
+				plugin = this, changed = false, filtered, passes = 0;
 
 			function get(node, name){
 				if(!(node instanceof HTMLFormElement)){
@@ -515,18 +514,30 @@ define([
 					node = next;
 				}
 			}
-			walk(container);
+			// Some markup, for example nested forms or a <style> inside of <math>, is parsed differently after
+			// it was serialized once.  Repeat until parsing the result gives the same markup again, because the
+			// editor also parses it.
+			while(passes++ < 10){
+				domAttr.set(container, "innerHTML", html);
+				changed = false;
+				walk(container);
 
-			// Return the filtered HTML if walk() removed a node or attribute.
-			// The parser may also have dropped markup like <body onload="..."> before
-			// walk() saw it.  Check the source so we don't put that markup back.
-			// Otherwise return the original string to preserve its formatting.
-			if(changed || (this.stripScripts && /<\s*(no)?script|(java|vb)script:/i.test(html)) ||
-					(this.stripIFrames && /<\s*iframe/i.test(html)) ||
-					(this.stripEventHandlers && /[\s"'\/]on[^\s=>"'\/]*\s*=/i.test(html))){
-				return container.innerHTML;
+				// Return the filtered HTML if walk() removed a node or attribute.
+				// The parser may also have dropped markup like <body onload="..."> before
+				// walk() saw it.  Check the source so we don't put that markup back.
+				// Otherwise return the original string to preserve its formatting.
+				if(!(changed || (this.stripScripts && /<\s*(no)?script|(java|vb)script:/i.test(html)) ||
+						(this.stripIFrames && /<\s*iframe/i.test(html)) ||
+						(this.stripEventHandlers && /[\s"'\/]on[^\s=>"'\/]*\s*=/i.test(html)))){
+					return html;
+				}
+				filtered = container.innerHTML;
+				if(filtered === html){
+					return html;
+				}
+				html = filtered;
 			}
-			return html;
+			return "";	// still changing, so there is no result that is known to be filtered
 		},
 
 		removeValueFilterHandles: function () {
