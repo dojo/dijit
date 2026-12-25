@@ -1,0 +1,16 @@
+.standaloneRuler {
+	width: 2in;
+	border-top: 1px solid black;
+}
+
+.smallLabel {
+	font-size: small;
+}
+
+.mediumLabel {
+	font-size: medium;
+}
+
+.largeLabel {
+	font-size: large;
+}

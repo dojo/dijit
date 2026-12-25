@@ -4,20 +4,8 @@
 		<meta http-equiv="Content-type" content="text/html; charset=utf-8">
 		<title>Dojo Slider Widget Demo</title>
 
-		<style type="text/css">
-			@import "../../themes/claro/document.css";
-			@import "../css/dijitTests.css";
-			@import "../../../util/doh/robot/robot.css";
-			#slider2 .dijitButtonNode {
-				width:12px;
-				height:12px;
-				border: none;
-				font-size:11px;
-				padding:0;
-			}
-		</style>
-
 		<script type="text/javascript" src="../boilerplate.js"></script>
+		<link rel="stylesheet" href="test_Slider.css"/>
 
 		<script type="text/javascript">
 			var registry, dom;
@@ -116,16 +104,16 @@
 			'>
 				<div data-dojo-type="dijit/form/HorizontalRule" data-dojo-props='container:"bottomDecoration", count:3, style:{height:"5px"}'></div>
 				<ol data-dojo-type="dijit/form/HorizontalRuleLabels" data-dojo-props='container:"bottomDecoration", style:{height:"1em", fontSize:"75%"}'>
-					<li><img width=10 height=10 alt="small" src="../images/note.gif"/><br><span style="font-size: small">small</span></li>
-					<li><img width=15 height=15 alt="medium" src="../images/note.gif"/><br><span style="font-size: medium">medium</span></li>
-					<li><img width=20 height=20 alt="large" src="../images/note.gif"/><br><span style="font-size: large">large</span></li>
+					<li><img width=10 height=10 alt="small" src="../images/note.gif"/><br><span class="smallLabel">small</span></li>
+					<li><img width=15 height=15 alt="medium" src="../images/note.gif"/><br><span class="mediumLabel">medium</span></li>
+					<li><img width=20 height=20 alt="large" src="../images/note.gif"/><br><span class="largeLabel">large</span></li>
 				</ol>
 		</div>
 		<br><br>
 
 		<h2>Standalone ruler example:</h2>
 
-		<div style="width:2in;border-top:1px solid black;">
+		<div class="standaloneRuler">
 			<div data-dojo-type="dijit/form/HorizontalRule" data-dojo-props='count:17, style:{height:".4em"}'></div>
 			<div data-dojo-type="dijit/form/HorizontalRule" data-dojo-props='count:9, style:{height:".4em"}'></div>
 			<div data-dojo-type="dijit/form/HorizontalRule" data-dojo-props='count:5, style:{height:".4em"}'></div>
