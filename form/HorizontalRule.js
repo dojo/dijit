@@ -1,9 +1,9 @@
 define([
 	"dojo/_base/declare", // declare
-	"dojo/dom-attr", // domAttr.set
+	"dojo/dom-construct", // domConstruct.create
 	"../_Widget",
 	"../_TemplatedMixin"
-], function(declare, domAttr, _Widget, _TemplatedMixin){
+], function(declare, domConstruct, _Widget, _TemplatedMixin){
 
 	// module:
 	//		dijit/form/HorizontalRule
@@ -27,12 +27,28 @@ define([
 		//		CSS style to apply to individual hash marks
 		ruleStyle: "",
 
-		_positionPrefix: '<div class="dijitRuleMark dijitRuleMarkH" style="left:',
-		_positionSuffix: '%;',
-		_suffix: '"></div>',
+		// _markClass: [protected] String
+		//		CSS classes of the node for each position
+		_markClass: "dijitRuleMark dijitRuleMarkH",
 
-		_genHTML: function(pos){
-			return this._positionPrefix + pos + this._positionSuffix + this.ruleStyle + this._suffix;
+		// _positionProperty: [protected] String
+		//		CSS property that holds the position
+		_positionProperty: "left",
+
+		_createMark: function(/*Number*/ pos /*===== , ndx =====*/){
+			// summary:
+			//		Creates the hash mark at the given position (a percentage)
+			this._placeMark(pos, this.ruleStyle);
+		},
+
+		_placeMark: function(/*Number*/ pos, /*String*/ css){
+			// summary:
+			//		Creates the node for a position and returns it.
+			//		Sets the style on the node rather than in HTML, because a Content Security Policy without
+			//		'unsafe-inline' in style-src blocks style attributes.
+			var node = domConstruct.create("div", { "class": this._markClass }, this.domNode);
+			node.style.cssText = this._positionProperty + ":" + pos + "%;" + css;
+			return node;
 		},
 
 		// _isHorizontal: [protected extension] Boolean
@@ -42,27 +58,25 @@ define([
 		buildRendering: function(){
 			this.inherited(arguments);
 
-			var innerHTML;
 			if(this.count == 1){
-				innerHTML = this._genHTML(50, 0);
+				this._createMark(50, 0);
 			}else{
 				var i;
 				var interval = 100 / (this.count - 1);
 				if(!this._isHorizontal || this.isLeftToRight()){
-					innerHTML = this._genHTML(0, 0);
+					this._createMark(0, 0);
 					for(i = 1; i < this.count - 1; i++){
-						innerHTML += this._genHTML(interval * i, i);
+						this._createMark(interval * i, i);
 					}
-					innerHTML += this._genHTML(100, this.count - 1);
+					this._createMark(100, this.count - 1);
 				}else{
-					innerHTML = this._genHTML(100, 0);
+					this._createMark(100, 0);
 					for(i = 1; i < this.count - 1; i++){
-						innerHTML += this._genHTML(100 - interval * i, i);
+						this._createMark(100 - interval * i, i);
 					}
-					innerHTML += this._genHTML(0, this.count - 1);
+					this._createMark(0, this.count - 1);
 				}
 			}
-			domAttr.set(this.domNode, "innerHTML", innerHTML);
 		}
 	});
 });

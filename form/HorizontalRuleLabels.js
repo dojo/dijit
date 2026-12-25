@@ -1,11 +1,12 @@
 define([
 	"dojo/_base/declare", // declare
+	"dojo/dom-attr", // domAttr.set
 	"dojo/has",
 	"dojo/number", // number.format
 	"dojo/query", // query
 	"dojo/_base/lang", // lang
 	"./HorizontalRule"
-], function(declare, has, number, query, lang, HorizontalRule){
+], function(declare, domAttr, has, number, query, lang, HorizontalRule){
 
 	// module:
 	//		dijit/form/HorizontalRuleLabels
@@ -41,23 +42,23 @@ define([
 		//		pattern, places, lang, et al (see dojo.number) for generated numeric labels when labels[] are not specified
 		constraints: {pattern: "#%"},
 
-		_positionPrefix: '<div class="dijitRuleLabelContainer dijitRuleLabelContainerH" style="left:',
-		_labelPrefix: '"><div class="dijitRuleLabel dijitRuleLabelH">',
-		_suffix: '</div></div>',
+		_markClass: "dijitRuleLabelContainer dijitRuleLabelContainerH",
+		_labelPrefix: '<div class="dijitRuleLabel dijitRuleLabelH">',
+		_labelSuffix: '</div>',
 
 		_calcPosition: function(pos){
 			// summary:
-			//		Returns the value to be used in HTML for the label as part of the left: attribute
+			//		Returns the percentage to be used as the position of the label
 			// tags:
 			//		protected extension
 			return pos;
 		},
 
-		_genHTML: function(pos, ndx){
-			var label = this.labels[ndx];
-			return this._positionPrefix + this._calcPosition(pos) + this._positionSuffix + this.labelStyle +
-				this._genDirectionHTML(label) +
-				this._labelPrefix + label + this._suffix;
+		_createMark: function(pos, ndx){
+			// Overrides HorizontalRule._createMark() to create a label rather than a hash mark
+			var label = this.labels[ndx],
+				node = this._placeMark(this._calcPosition(pos), this.labelStyle + this._genDirectionHTML(label));
+			domAttr.set(node, "innerHTML", this._labelPrefix + label + this._labelSuffix);
 		},
 
 		_genDirectionHTML: function(label){

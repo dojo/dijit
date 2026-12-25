@@ -4,14 +4,16 @@
 		<meta http-equiv="Content-type" content="text/html; charset=utf-8">
 		<title>Dojo Slider Widget Test (non-robot)</title>
 
-		<script type="text/javascript" src="../boilerplate.js"></script>
+		<script type="text/javascript" src="../boilerplate.js" data-strict-csp="true"></script>
 
 		<script type="text/javascript">
 			var registry, dom;
 			require([
 				"doh/runner",
+				"dojo/_base/array",
 				"dojo/dom",
 				"dojo/dom-construct",
+				"dojo/dom-style",
 				"dojo/parser",
 				"dojo/query",
 				"dijit/registry",
@@ -22,7 +24,7 @@
 				"dijit/form/HorizontalRuleLabels",
 				"dijit/form/VerticalRuleLabels",
 				"dojo/domReady!"
-			], function(doh, dom, domConstruct, parser, query, registry,
+			], function(doh, array, dom, domConstruct, domStyle, parser, query, registry,
 				HorizontalSlider, VerticalSlider, HorizontalRule,
 				VerticalRule, HorizontalRuleLabels, VerticalRuleLabels) {
 
@@ -141,6 +143,79 @@
 						slider1.remainingBar.style.width = "100%";
 					}
 				]);
+
+				// Styles that used to be style attributes in the templates and in generated HTML
+				function childStyles(node, name){
+					return array.map(node.childNodes, function(child){ return child.style[name]; });
+				}
+				function innerHTMLs(selector, node){
+					return array.map(query(selector, node), function(child){ return child.innerHTML.toLowerCase(); });
+				}
+				function buttonDisplay(Slider, showButtons){
+					var slider = new Slider({ showButtons: showButtons }).placeAt(document.body);
+					slider.startup();
+					var res = [domStyle.get(slider.incrementButton, "display"), domStyle.get(slider.decrementButton, "display")];
+					slider.destroy();
+					return res;
+				}
+
+				doh.register("styles", [
+					function buttons(){
+						array.forEach([HorizontalSlider, VerticalSlider], function(Slider){
+							doh.is(["block", "block"], buttonDisplay(Slider, true), "with buttons");
+							doh.is(["none", "none"], buttonDisplay(Slider, false), "without buttons");
+						});
+					},
+					function verticalSlider(){
+						var slider = new VerticalSlider({ style: "height: 200px" }).placeAt(document.body);
+						slider.startup();
+						doh.is("top", domStyle.get(slider.sliderHandle.parentNode, "verticalAlign"), "handle");
+						doh.t(slider.sliderBarContainer.offsetHeight > 100, "the bar fills the slider");
+						slider.destroy();
+					},
+					function rules(){
+						var rule = new HorizontalRule({ count: 5, ruleStyle: "border-color: rgb(1, 2, 3);" }).placeAt(document.body);
+						doh.is(["0%", "25%", "50%", "75%", "100%"], childStyles(rule.domNode, "left"), "HorizontalRule");
+						doh.is("rgb(1, 2, 3)", domStyle.get(rule.domNode.lastChild, "borderRightColor"), "ruleStyle");
+						doh.is("dijitRuleMark dijitRuleMarkH", rule.domNode.lastChild.className);
+						rule.destroy();
+
+						rule = new HorizontalRule({ count: 3, dir: "rtl" }).placeAt(document.body);
+						doh.is(["100%", "50%", "0%"], childStyles(rule.domNode, "left"), "HorizontalRule, rtl");
+						rule.destroy();
+
+						rule = new VerticalRule({ count: 1 }).placeAt(document.body);
+						doh.is(["50%"], childStyles(rule.domNode, "top"), "VerticalRule");
+						doh.is("dijitRuleMark dijitRuleMarkV", rule.domNode.lastChild.className);
+						rule.destroy();
+					},
+					function ruleLabels(){
+						var labels = new HorizontalRuleLabels({
+							labels: ["a", "<b>b</b>", "c"],
+							labelStyle: "color: rgb(1, 2, 3);"
+						}).placeAt(document.body);
+						doh.is(["0%", "50%", "100%"], childStyles(labels.domNode, "left"), "HorizontalRuleLabels");
+						doh.is("rgb(1, 2, 3)", domStyle.get(labels.domNode.firstChild, "color"), "labelStyle");
+						doh.is("dijitRuleLabelContainer dijitRuleLabelContainerH", labels.domNode.firstChild.className);
+						doh.is(["a", "<b>b</b>", "c"], innerHTMLs(".dijitRuleLabelH", labels.domNode));
+						labels.destroy();
+
+						labels = new HorizontalRuleLabels({
+							labels: ["a", "b"],
+							_genDirectionHTML: function(label){ return label == "b" ? "direction:rtl;" : ""; }
+						}).placeAt(document.body);
+						doh.is(["", "rtl"], childStyles(labels.domNode, "direction"), "_genDirectionHTML");
+						labels.destroy();
+
+						labels = new VerticalRuleLabels({ labels: ["a", "b", "c"] }).placeAt(document.body);
+						doh.is(["100%", "50%", "0%"], childStyles(labels.domNode, "top"), "VerticalRuleLabels");
+						doh.is("dijitRuleLabelContainer dijitRuleLabelContainerV", labels.domNode.firstChild.className);
+						doh.is(["a", "b", "c"], innerHTMLs(".dijitRuleLabelV", labels.domNode));
+						labels.destroy();
+					}
+				]);
+
+				doh.register("strict CSP", noBlockedStyles);
 
 				doh.run();
 			});

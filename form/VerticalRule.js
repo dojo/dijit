@@ -11,7 +11,8 @@ define([
 		//		Hash marks for the `dijit/form/VerticalSlider`
 
 		templateString: '<div class="dijitRuleContainer dijitRuleContainerV"></div>',
-		_positionPrefix: '<div class="dijitRuleMark dijitRuleMarkV" style="top:',
+		_markClass: "dijitRuleMark dijitRuleMarkV",
+		_positionProperty: "top",
 
 	/*=====
 		// container: String
