@@ -41,9 +41,6 @@
 	height: 15px;
 	width: 15px;
 }
-.dj_ie6 .soria .dijitDialogCloseIcon {
-	background-image: url("images/spriteRoundedIconsSmallBl.gif");
-}
 .soria .dijitDialogCloseIconHover {
 	background-position: -60px -15px;
 }
@@ -112,9 +109,6 @@
 }
 .dj_ie .soria .dijitTooltipAbove .dijitTooltipConnector {
 	background-image: url("images/tooltipConnectorDown.gif");
-}
-.dj_ie6 .soria .dijitTooltipAbove .dijitTooltipConnector {
-	bottom: -5px;
 }
 
 .soria .dijitTooltipLeft {

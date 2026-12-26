@@ -67,8 +67,6 @@
 }
 
 .dj_iequirks .claro .dijitSpinner .dijitArrowButtonInner,
-.dj_ie6 .claro .dijitSpinner .dijitArrowButtonInner,
-.dj_ie7 .claro .dijitSpinner .dijitArrowButtonInner,
 .dj_ie8 .claro .dijitSpinner .dijitArrowButtonInner {
 	margin-top: 0; /* since its bottom aligned */
 }
@@ -140,11 +138,3 @@
 .claro .dijitSpinnerDisabled .dijitDownArrowButton .dijitArrowButtonInner {
 	background-position:1px;
 }
-
-/** hacks for browsers **/
-
-/* for IE 7, when div is enlarged, 
- * should be no empty space between dijitInputLayoutContainer and dijitSpinner*/
-.dj_ie7 .claro .dijitSpinner {
-	overflow:visible;
-} 

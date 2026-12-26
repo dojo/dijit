@@ -46,9 +46,6 @@
 	background-image: url('images/spriteRoundedIconsSmall.png');
 	background-position: -30px top;
 }
-.dj_ie6 .soria .dijitMenuExpand {
-	background-image: url('images/spriteRoundedIconsSmall.gif');
-}
 
 .soria .dijitMenuSeparator {
 	height: 1px;

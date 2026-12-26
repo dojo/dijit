@@ -114,15 +114,9 @@
 	width: 12px;
 	height: 12px;
 }
-.dj_ie6 .tundra .dijitTabCloseButton {
-	background-image : url("../images/tabClose.gif");
-}
 
 .tundra .dijitTabCloseButtonHover {
 	background-image : url("../images/tabCloseHover.png");
-}
-.dj_ie6 .tundra .dijitTabCloseButtonHover {
-	background-image : url("../images/tabCloseHover.gif");
 }
 
 /* ================================ */
@@ -303,10 +297,6 @@
 	height: 14px;
 	width: 14px;
 	background: url(../images/spriteRoundedIconsSmall.png) no-repeat left top ;
-}
-
-.dj_ie6 .tundra .dijitTabStripIcon {
-	background-image: url(../images/spriteRoundedIconsSmall.gif);
 }
 
 .tundra .dijitTabStripSlideRightIcon {

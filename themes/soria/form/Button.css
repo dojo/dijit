@@ -44,13 +44,6 @@
 	background:#c3d3e5 url("../images/buttonDisabled.png") top repeat-x;
 	opacity: 0.60;
 }
-.dj_ie6 .soria .dijitReadOnly input,
-.dj_ie7 .soria .dijitReadOnly input,
-.dj_ie6 .soria .dijitComboButtonDisabled .dijitButtonText,
-.dj_ie7 .soria .dijitComboButtonDisabled .dijitButtonText {
-	/* opacity doesn't work on table node in IE, work around here */
-	color: #aaa;
-}
 .soria .dijitButtonHover .dijitButtonNode,
 .soria .dijitButtonNodeHover,
 .soria .dijitToggleButtonHover .dijitButtonNode,
@@ -100,9 +93,6 @@
 }
 .soria .dijitRightArrowButton .dijitArrowButtonInner {
 	background-position: -33px center;
-}
-.dj_ie6 .soria .dijitArrowButtonInner {
-	background-image: url("../images/spriteArrows.gif");
 }
 .dj_ie .soria .dijitSpinner .dijitUpArrowButton .dijitArrowButtonInner {
 	margin-top: 1px; /* image has too many blank pixels on top */

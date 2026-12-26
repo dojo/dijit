@@ -38,15 +38,9 @@
 	height: 15px;
 	width: 15px;
 }
-.dj_ie6 .tundra .dijitDialogCloseIcon {
-	background : url("images/tabClose.gif") no-repeat right top;
-}
 
 .tundra .dijitDialogCloseIconHover {
 	background: url("images/tabCloseHover.png") no-repeat right top;
-}
-.dj_ie6 .tundra .dijitDialogCloseIconHover {
-	background : url("images/tabCloseHover.gif") no-repeat right top;
 }
 
 /* Tooltip and TooltipDialog */
@@ -100,7 +94,7 @@
 }
 
 .dj_ie .tundra .dijitTooltipBelow .dijitTooltipConnector {
-	/* use gif for IE7 too, due to png rendering problems on fade-in (see http://trac.dojotoolkit.org/ticket/6555) */
+	/* use gif for IE too, due to png rendering problems on fade-in (see http://trac.dojotoolkit.org/ticket/6555) */
 	background-image: url("images/tooltipConnectorUp.gif");
 }
 
@@ -114,9 +108,6 @@
 }
 .dj_ie .tundra .dijitTooltipAbove .dijitTooltipConnector {
 	background-image: url("images/tooltipConnectorDown.gif");
-}
-.dj_ie6 .tundra .dijitTooltipAbove .dijitTooltipConnector {
-	bottom: -3px;
 }
 
 .tundra .dijitTooltipLeft {

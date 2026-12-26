@@ -15,9 +15,6 @@
 	height: 7px;
 	width: 7px;
 }
-.dj_ie6 .tundra .dijitTitlePane .dijitArrowNode, .dj_ie6 .tundra .dijitFieldset .dijitArrowNode {
-	background-image: url('images/spriteArrows.gif');
-}
 
 .tundra .dijitTitlePane .dijitClosed .dijitArrowNode, .tundra .dijitFieldset .dijitClosed .dijitArrowNode {
 	background-position: -14px 0;

@@ -36,7 +36,7 @@
 	border:0;
 	padding:0;
 	vertical-align:middle;
-	#vertical-align: auto;	/* makes TextBox,Button line up w/native counterparts on IE6 */
+	#vertical-align: auto;	/* makes TextBox,Button line up w/native counterparts on IE compatibility mode */
 }
 
 table.dijitInline {
@@ -61,18 +61,12 @@ table.dijitInline {
 	visibility: visible;
 }
 
-.dj_ie6 .dijitComboBox .dijitInputContainer,
 .dijitInputContainer {
 	/* for positioning of placeHolder */
 	#zoom: 1;
 	overflow: hidden;
 	float: none !important; /* needed to squeeze the INPUT in */
 	position: relative;
-}
-.dj_ie7 .dijitInputContainer {
-	float: left !important; /* needed by IE to squeeze the INPUT in */
-	clear: left;
-	display: inline-block !important; /* to fix wrong text alignment in textdir=rtl text box */
 }
 
 .dj_ie .dijitSelect input,
@@ -266,7 +260,7 @@ TABLE.dijitSelect {
 
 .dijitRight {
 	/* Right part of a 3-element border */
-	#display:inline;				/* IE7 sizes to outer size w/o this */
+	#display:inline;				/* IE compatibility mode sizes to outer size w/o this */
 	background-position:right top;
 	background-repeat:no-repeat;
 }
@@ -404,7 +398,7 @@ div.dijitArrowButton {
 	position: absolute;
 	top: 0;
 	left: 0;
-	#filter: ""; /* make this show up in IE6 after the rendering of the widget */
+	#filter: ""; /* make this show up in IE compatibility mode after the rendering of the widget */
 	white-space: nowrap;
 	pointer-events: none;   /* so cut/paste context menu shows up when right clicking */
 }
@@ -424,10 +418,6 @@ div.dijitArrowButton {
 .dijitSelect input,
 .dijitTextBox input {
 	float: left; /* needed by IE to remove secret margin */
-}
-.dj_ie6 input.dijitTextBox,
-.dj_ie6 .dijitTextBox input {
-	float: none;
 }
 .dijitInputInner {
 	/* for when an <input> is embedded inside an inline-block <div> with a size and border */
@@ -469,22 +459,16 @@ div.dijitArrowButton {
 .dj_ie .dijitSelect .dijitSelectLabel {
 	line-height: normal;
 }
-.dj_ie6 .dijitSelect .dijitSelectLabel,
-.dj_ie7 .dijitSelect .dijitSelectLabel,
 .dj_ie8 .dijitSelect .dijitSelectLabel,
 .dj_iequirks .dijitSelect .dijitSelectLabel,
 .dijitSelect td,
-.dj_ie6 .dijitSelect input,
 .dj_iequirks .dijitSelect input,
-.dj_ie6 .dijitSelect .dijitValidationContainer,
-.dj_ie6 .dijitTextBox input,
-.dj_ie6 input.dijitTextBox,
 .dj_iequirks .dijitTextBox input.dijitValidationInner,
 .dj_iequirks .dijitTextBox input.dijitArrowButtonInner,
 .dj_iequirks .dijitTextBox input.dijitSpinnerButtonInner,
 .dj_iequirks .dijitTextBox input.dijitInputInner,
 .dj_iequirks input.dijitTextBox {
-	line-height: 100%; /* IE7 problem where the icon is vertically way too low w/o this */
+	line-height: 100%; /* IE compatibility mode problem where the icon is vertically way too low w/o this */
 }
 .dj_a11y input.dijitValidationInner,
 .dj_a11y input.dijitArrowButtonInner {
@@ -564,16 +548,6 @@ div.dijitArrowButton {
 	margin-right: 0.3em !important;
 	width: 1.4em !important;
 }
-.dj_ie7 .dj_a11y .dijitSpinner .dijitArrowButtonInner .dijitInputField {
-	padding-left: 0 !important; /* manually center INPUT: character is .5em and total width = 1em */
-	padding-right: 0 !important;
-	width: 1em !important;
-}
-.dj_ie6 .dj_a11y .dijitSpinner .dijitArrowButtonInner .dijitInputField {
-	margin-left: 0.1em !important;
-	margin-right: 0.1em !important;
-	width: 1em !important;
-}
 .dj_iequirks .dj_a11y .dijitSpinner .dijitArrowButtonInner .dijitInputField {
 	margin-left: 0 !important;
 	margin-right: 0 !important;
@@ -604,7 +578,7 @@ div.dijitArrowButton {
 	border-top-width: 1px !important;
 }
 .dijitSpinner .dijitSpinnerButtonContainer .dijitUpArrowButton {
-	#bottom: 50%;	/* otherwise (on some machines) top arrow icon too close to splitter border (IE6/7) */
+	#bottom: 50%;	/* otherwise (on some machines) top arrow icon too close to splitter border (IE compatibility mode) */
 	top: 0;
 }
 .dijitSpinner .dijitArrowButtonInner {
@@ -727,9 +701,6 @@ div.dijitArrowButton {
 	top:0;
 	width:100%;
 }
-.dj_ie6 .dijitProgressBarFull {
-	height:1.6em;
-}
 
 .dijitProgressBarTile {
 	/* inner container for finished portion */
@@ -752,13 +723,6 @@ div.dijitArrowButton {
 	border-width:2px;
 	border-style:solid;
 	background-color:transparent !important;
-}
-
-.dj_ie6 .dijitProgressBarTile {
-	/* width:auto works in IE6 with position:static but not position:absolute */
-	position:static;
-	/* height:auto or 100% does not work in IE6 */
-	height:1.6em;
 }
 
 .dijitProgressBarIndeterminate .dijitProgressBarTile {
@@ -870,7 +834,7 @@ body .dijitAlignClient { position: absolute; }
 .dijitGutter {
 	/* gutter is just a place holder for empty space between panes in BorderContainer */
 	position: absolute;
-	font-size: 1px;		/* needed by IE6 even though div is empty, otherwise goes to 15px */
+	font-size: 1px;		/* needed by IE compatibility mode even though div is empty, otherwise goes to 15px */
 }
 
 /* SplitContainer
@@ -914,8 +878,6 @@ body .dijitAlignClient { position: absolute; }
 	background: white;
 	opacity: 0;
 }
-.dj_ie6 .dijitSplitterCover,
-.dj_ie7 .dijitSplitterCover,
 .dj_ie8 .dijitSplitterCover {
 	filter: alpha(opacity=0);
 }
@@ -1056,12 +1018,6 @@ body .dijitAlignClient { position: absolute; }
 	display: none !important;	/* !important to override above a11y rules to show text arrow */
 }
 
-.dj_ie6 .dijitTitlePaneContentOuter,
-.dj_ie6 .dijitTitlePane .dijitTitlePaneTitle {
-	/* force hasLayout to ensure borders etc, show up */
-	zoom: 1;
-}
-
 /* Color Palette
  * Sizes designed so that table cell positions match icons in underlying image,
  * which appear at 20x20 intervals.
@@ -1083,8 +1039,6 @@ body .dijitAlignClient { position: absolute; }
 	outline: 0;
 	border-collapse: separate;
 }
-.dj_ie6 .dijitColorPalette .dijitPaletteTable,
-.dj_ie7 .dijitColorPalette .dijitPaletteTable,
 .dj_iequirks .dijitColorPalette .dijitPaletteTable {
 	/* using padding above so that focus border isn't cutoff on moz/webkit,
 	 * but using margin on IE because padding doesn't seem to work
@@ -1358,7 +1312,7 @@ Hiding the focus border also works around webkit bug https://code.google.com/p/c
 	visibility: visible; /* menuitem is checked */
 }
 .dj_ie .dj_a11y .dijitMenuBar .dijitMenuItem {
-	/* so bottom border of MenuBar appears on IE7 in high-contrast mode */
+	/* so bottom border of MenuBar appears in IE compatibility mode in high-contrast mode */
 	margin: 0;
 }
 
@@ -1383,11 +1337,6 @@ Main class hierarchy:
 .dijitTabContainer {
     z-index: 0; /* so z-index settings below have no effect outside of the TabContainer */
     overflow: visible; /* prevent off-by-one-pixel errors from hiding bottom border (opposite tab labels) */
-}
-.dj_ie6 .dijitTabContainer {
-    /* workaround IE6 problem when tall content overflows TabContainer, see editor/test_FullScreen.html */
-   overflow: hidden;
-
 }
 .dijitTabContainerNoLayout {
 	width: 100%;	/* otherwise ScrollingTabController goes to 50K pixels wide */
@@ -1438,7 +1387,7 @@ Main class hierarchy:
 
 .dijitTabContainerLeft-tabs {
 	border-right: 1px solid black;
-	float: left;    /* needed for IE7 RTL mode */
+	float: left;    /* needed for IE compatibility mode RTL */
 }
 .dijitTabContainerLeft-container {
 	border-left: 0;
@@ -1453,7 +1402,7 @@ Main class hierarchy:
 
 .dijitTabContainerRight-tabs {
 	border-left: 1px solid black;
-	float: left;    /* needed for IE7 RTL mode */
+	float: left;    /* needed for IE compatibility mode RTL */
 }
 .dijitTabContainerRight-container {
 	border-right: 0;
@@ -1528,12 +1477,6 @@ div.dijitTabDisabled, .dj_ie div.dijitTabDisabled {
 	/* applied to <img>/<span> node when there is no icon specified */
 	display: none;
 }
-.dj_ie6 .dijitTab .dijitNoIcon {
-	/* because min-height (on .tabLabel, above) doesn't work on IE6 */
-	display: inline;
-	height: 15px;
-	width: 1px;
-}
 
 /* images off, high-contrast mode styles */
 
@@ -1562,15 +1505,13 @@ div.dijitTabDisabled, .dj_ie div.dijitTabDisabled {
 	cursor: text;
 }
 
-.dj_a11y .dijitInlineEditBoxDisplayMode,
-.dj_ie6 .dijitInlineEditBoxDisplayMode {
-	/* except that IE6 doesn't support transparent borders, nor does high contrast mode */
+.dj_a11y .dijitInlineEditBoxDisplayMode {
+	/* except that high contrast mode does not support transparent borders */
 	border: none;
 }
 
 .dijitInlineEditBoxDisplayModeHover,
-.dj_a11y .dijitInlineEditBoxDisplayModeHover,
-.dj_ie6 .dijitInlineEditBoxDisplayModeHover {
+.dj_a11y .dijitInlineEditBoxDisplayModeHover {
 	/* An InlineEditBox in view mode (click this to edit the text) */
 	background-color: #e2ebf2;
 	border: solid 1px black;
@@ -1718,12 +1659,6 @@ div.dijitTabDisabled, .dj_ie div.dijitTabDisabled {
 }
 .dj_iequirks .dj_a11y .dijitSliderImageHandle {
 	font-size: 0;
-}
-.dj_ie7 .dijitSliderImageHandle {
-	overflow: hidden; /* IE7 workaround to make slider handle VISIBLE in non-a11y mode */
-}
-.dj_ie7 .dj_a11y .dijitSliderImageHandle {
-	overflow: visible; /* IE7 workaround to make slider handle VISIBLE in a11y mode */
 }
 .dj_a11y .dijitSliderFocused .dijitSliderImageHandle {
 	border:4px solid #000;
@@ -2005,12 +1940,6 @@ div.dijitTabDisabled, .dj_ie div.dijitTabDisabled {
 }
 
 /* Editor */
-.dijitIEFixedToolbar {
-	position:absolute;
-	/* top:0; */
-	top: expression(eval((document.documentElement||document.body).scrollTop));
-}
-
 .dijitEditor {
 	display: block;	/* prevents glitch on FF with InlineEditBox, see #8404 */
 }
@@ -2083,9 +2012,6 @@ div.dijitTabDisabled, .dj_ie div.dijitTabDisabled {
 	display:inline !important;
 	visibility:hidden;
 }
-.dj_ie6 .dijitToggleButtonIconChar, .dj_ie6 .tabStripButton .dijitButtonText {
-	font-family: "Arial Unicode MS";	/* otherwise the a11y character (checkmark, arrow, etc.) appears as a box */
-}
 .dj_a11y .dijitToggleButtonChecked .dijitToggleButtonIconChar {
 	display: inline !important; /* In high contrast mode, display the check symbol */
 	visibility:visible !important;
@@ -2112,14 +2038,10 @@ div.dijitTabDisabled, .dj_ie div.dijitTabDisabled {
 .dj_ie .dijitSelect {
 	vertical-align: middle; /* Set this back for what we hack in dijit inline */
 }
-.dj_ie6 .dijitSelect .dijitValidationContainer,
 .dj_ie8 .dijitSelect .dijitButtonText {
 	vertical-align: top;
 }
-.dj_ie6 .dijitTextBox .dijitInputContainer,
 .dj_iequirks .dijitTextBox .dijitInputContainer,
-.dj_ie6 .dijitTextBox .dijitArrowButtonInner,
-.dj_ie6 .dijitSpinner .dijitSpinnerButtonInner,
 .dijitSelect .dijitSelectLabel {
 	vertical-align: baseline;
 }
@@ -2166,11 +2088,6 @@ div.dijitTabDisabled, .dj_ie div.dijitTabDisabled {
 .dijitSelectMenu .dijitMenuItemIcon {
 	/* avoid blank area in left side of menu (since we have no icons) */
 	display:none;
-}
-.dj_ie6 .dijitSelectMenu .dijitMenuItemLabel,
-.dj_ie7 .dijitSelectMenu .dijitMenuItemLabel {
-	/* Set back to static due to bug in ie6/ie7 - See Bug #9651 */
-	position: static;
 }
 
 /* Fix the baseline of our label (for multi-size font elements) */

@@ -1,20 +1,20 @@
 /* CheckBox
- * 
+ *
  * Styling CheckBox mainly includes:
- * 
+ *
  * 1. Containers
  * 		.dijitCheckBox|.dijitCheckBoxIcon - for border, padding, width|height and background image
- * 
+ *
  * 2. CheckBox within ToggleButton
  * 		.dijitToggleButton|.dijitToggleButtonChecked .* - for background image
- * 
+ *
  * 3. Checked state
  * 		.dijitCheckBoxChecked - for checked background-color|image
  * 		.dijitToggleButtonChecked - for border, background-color|image, display and width|height
- * 
+ *
  * 4. Hover state
  * 		.dijitCheckBoxHover|.dijitCheckBoxCheckedHover - for background image
- * 
+ *
  * 5. Disabled state
  * 		.dijitCheckBoxDisabled|.dijitCheckBoxCheckedDisabled - for background image
  */
@@ -25,10 +25,6 @@
 	background-image: url("../@{image-checkmark}");
 }
 
-.dj_ie6 .claro .dijitToggleButton .dijitCheckBoxIcon {
-	background-image: url("../@{image-checkmark-ie6}");
-}
-
 .claro .dijitCheckBox,
 .claro .dijitCheckBoxIcon		/* inside a toggle button */	{
 	background-image: url("../@{image-form-checkbox-and-radios}"); /* checkbox sprite image */
@@ -37,11 +33,6 @@
 	height: 16px;
 	margin: 0 2px 0 0;
 	padding: 0;
-}
-
-.dj_ie6 .claro .dijitCheckBox,
-.dj_ie6 .claro .dijitCheckBoxIcon		/* inside a toggle button */	{
-	background-image: url("../@{image-form-checkbox-and-radios-ie6}"); /* checkbox sprite image */
 }
 
 .claro .dijitCheckBox,
@@ -75,5 +66,3 @@
 	/* hovering over an checked enabled checkbox */
 	background-position: -30px;
 }
-
-

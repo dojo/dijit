@@ -92,15 +92,9 @@
 	background: url("../images/spriteRoundedIconsSmall.png") no-repeat -60px top;
 	margin-top: -1px;
 }
-.dj_ie6 .soria .dijitTabCloseButton {
-	background: url("../images/spriteRoundedIconsSmall.gif") no-repeat -60px top;
-}
 
 .soria .dijitTabCloseButtonHover {
 	background: url("../images/spriteRoundedIconsSmall.png") no-repeat -60px -15px;
-}
-.dj_ie6 .soria .dijitTabCloseButtonHover {
-	background: url("../images/spriteRoundedIconsSmall.gif") no-repeat -60px -15px;
 }
 
 /* ================================ */
@@ -249,23 +243,6 @@
 }
 
 
-/* some odd ie bug when borders disappear when setting a bottom margin, this sort of helps */
-.dj_ie6 .soria .dijitTabContainerRight-tabs .dijitTab,
-.dj_ie7 .soria .dijitTabContainerRight-tabs .dijitTab {
-	border-bottom: solid #B1BADF 1px;
-	margin-bottom: -1px;
-}
-
-
-/* some odd ie bug when borders disappear when setting a bottom margin, this sort of helps */
-.dj_ie6 .soria .dijitTabContainerRight-tabs .dijitTabChecked,
-.dj_ie7 .soria .dijitTabContainerRight-tabs .dijitTabChecked,
-.dj_ie6 .soria .dijitTabContainerRight-tabs .dijitTabCheckedHover,
-.dj_ie7 .soria .dijitTabContainerRight-tabs .dijitTabCheckedHover {
-	border-bottom: solid #94b4e6 1px;
-	margin-bottom: -1px;
-}
-
 /* strip */
 .soria .dijitTabContainerRightStrip {
 	padding-right: 2px;
@@ -296,21 +273,6 @@
 /* left container */
 .soria .dijitTabContainerLeft-container {
 	border-left: none;
-}
-
-
-.dj_ie6 .soria .dijitTabContainerLeft-tabs .dijitTab,
-.dj_ie7 .soria .dijitTabContainerLeft-tabs .dijitTab {
-	border-bottom: solid #B1BADF 1px;
-	margin-bottom: -1px;
-}
-
-.dj_ie6 .soria .dijitTabContainerLeft-tabs .dijitTabChecked .dijitTab,
-.dj_ie7 .soria .dijitTabContainerLeft-tabs .dijitTabChecked .dijitTab,
-.dj_ie6 .soria .dijitTabContainerLeft-tabs .dijitTabCheckedHover .dijitTab,
-.dj_ie7 .soria .dijitTabContainerLeft-tabs .dijitTabCheckedHover .dijitTab {
-	border-bottom: solid #94b4e6 1px;
-	margin-bottom: -1px;
 }
 
 /* strip */
@@ -364,16 +326,6 @@
 	margin-top: 1px;
 }
 
-.dj_ie6 .soria .tabStripButton .dijitTabContent,
-.dj_ie7 .soria .tabStripButton .dijitTabContent {
-	padding-top: 7px;
-}
-
-.dj_ie6 .soria .tabStrip-disabled .tabStripButton .dijitTabContent,
-.dj_ie7 .soria .tabStrip-disabled .tabStripButton .dijitTabContent {
-	padding-top: 6px;
-}
-
 .soria .dijitTabContainer .tabStripButton-bottom {
 	background: transparent url(../images/tabBottomEnabledSpriteLR.gif) no-repeat scroll left bottom;
 	border-bottom: medium none;
@@ -388,10 +340,6 @@
 	height: 14px;
 	width: 14px;
 	background: url(../images/spriteRoundedIconsSmall.png) no-repeat left top ;
-}
-
-.dj_ie6 .soria .dijitTabStripIcon {
-	background-image: url(../images/spriteRoundedIconsSmall.gif);
 }
 
 .soria .dijitTabStripSlideRightIcon {

@@ -44,11 +44,6 @@
 }
 .tundra .dijitSliderFocused .dijitSliderImageHandleH {
 	background-image:url("../images/preciseSliderThumbFocus.png");
-	#background-image:url("../images/preciseSliderThumbFocus.gif");
-}
-
-.dj_ie6 .tundra .dijitSliderImageHandleH {
-	background-image:url("../images/preciseSliderThumb.gif");
 }
 
 .tundra .dijitSliderLeftBumper {
@@ -73,9 +68,6 @@
 .tundra .dijitSliderFocused .dijitSliderImageHandleV {
 	background-image:url("../images/sliderThumbFocus.png");
 }
-.dj_ie6 .tundra .dijitSliderFocused .dijitSliderImageHandleV {
-	background-image:url("../images/sliderThumbFocus.gif");
-}
 
 .tundra .dijitSliderBottomBumper {
 	border-bottom-width: 1px;
@@ -99,12 +91,6 @@
 	height: 7px;
 	width: 7px;
 	font-size: 1px;
-}
-.dj_ie6 .tundra .dijitSliderDecrementIconH,
-.dj_ie6 .tundra .dijitSliderDecrementIconV,
-.dj_ie6 .tundra .dijitSliderIncrementIconH,
-.dj_ie6 .tundra .dijitSliderIncrementIconV {
-	background-image: url('../images/spriteArrows.gif');
 }
 
 .tundra .dijitSliderDecrementIconH {

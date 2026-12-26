@@ -65,10 +65,6 @@ body .customFolderOpenedIcon, body .customFolderClosedIcon {
     background-position: -44px;
 }
 
-.dj_ie6 .customFolderOpenedIcon, .dj_ie6 .customFolderClosedIcon {
-	background-image: url('../images/folderIcons.gif');
-}
-
 .customFolderClosedIcon {
     background-position: -154px;
 }
