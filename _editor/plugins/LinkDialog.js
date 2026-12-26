@@ -147,7 +147,9 @@ define([
 				this._uniqueId = messages.id;
 				this._setContent(dropDown.title +
 					"<div style='border-bottom: 1px black solid;padding-bottom:2pt;margin-bottom:4pt'></div>" +
-					string.substitute(this.linkDialogTemplate, messages));
+					string.substitute(this.linkDialogTemplate, messages, function(value){
+						return value == null ? value : string.escape("" + value);
+					}));
 				dropDown.startup();
 				this._urlInput = registry.byId(this._uniqueId + "_urlInput");
 				this._textInput = registry.byId(this._uniqueId + "_textInput");
