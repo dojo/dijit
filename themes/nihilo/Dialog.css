@@ -41,9 +41,6 @@
 	height: 15px;
 	width: 15px;
 }
-.dj_ie6 .nihilo .dijitDialogCloseIcon {
-	background-image: url("images/spriteRoundedIconsSmall.gif");
-}
 .nihilo .dijitDialogCloseIconHover {
 	background-position: -60px -15px;
 }
@@ -109,9 +106,6 @@
 }
 .dj_ie .nihilo .dijitTooltipAbove .dijitTooltipConnector {
 	background-image: url("images/tooltipConnectorDown.gif");
-}
-.dj_ie6 .nihilo .dijitTooltipAbove .dijitTooltipConnector {
-	bottom: -5px;
 }
 
 .nihilo .dijitTooltipLeft {

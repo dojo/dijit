@@ -42,7 +42,6 @@
 	/* so insert line shows up on IE when dropping after a target element */
 	padding: 4px 0 2px 0;
 
-	background-color: none;	// IE6 doesn't understand rgba() or transparent below
 	background-color: transparent;	// IE8 doesn't understand rgba() below
 	background-color: rgba(171,214,255,0);	// rgba() instead of transparent to prevent flash on hover fade-in
 	background-position:0 0;
@@ -94,9 +93,6 @@
     height: 16px;
 	background-position: -35px 0;		/* for dijitTreeExpandoOpened */
 }
-.dj_ie6 .claro .dijitTreeExpando {
-	background-image: url(@image-tree-expand-ie6);
-}
 .claro .dijitTreeRowHover .dijitTreeExpandoOpened {
 	background-position: -53px 0;
 }
@@ -106,8 +102,7 @@
 .claro .dijitTreeRowHover .dijitTreeExpandoClosed {
 	background-position: -17px 0;
 }
-.claro .dijitTreeExpandoLeaf,
-.dj_ie6 .claro .dijitTreeExpandoLeaf {
+.claro .dijitTreeExpandoLeaf {
 	background-image:none;
 }
 

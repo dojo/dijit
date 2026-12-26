@@ -51,13 +51,6 @@
 	background:#fafafa url("../images/buttonDisabled.png") top repeat-x;
 	opacity: 0.60;
 }
-.dj_ie6 .nihilo .dijitReadOnly input,
-.dj_ie7 .nihilo .dijitReadOnly input,
-.dj_ie6 .nihilo .dijitComboButtonDisabled .dijitButtonText,
-.dj_ie7 .nihilo .dijitComboButtonDisabled .dijitButtonText {
-	/* opacity doesn't work on table node in IE, work around here */
-	color: #aaa;
-}
 
 
 .nihilo .dijitButtonHover .dijitButtonNode,
@@ -103,9 +96,6 @@
 }
 .nihilo .dijitRightArrowButton .dijitArrowButtonInner {
 	background-position: -33px center;
-}
-.dj_ie6 .nihilo .dijitArrowButtonInner {
-	background-image: url("../images/spriteArrows.gif");
 }
 .dj_webkit .nihilo .dijitSpinner .dijitUpArrowButton .dijitArrowButtonInner {
 	margin-top: -1px; /* image has too many blank pixels on top */

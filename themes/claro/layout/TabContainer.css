@@ -377,7 +377,3 @@
   border: none;
   /* prevent double border */
 }
-.claro .dijitTabContainer .dijitTab,
-.claro .dijitTabContainer .tabStripButton {
-  _background-image: none;
-}

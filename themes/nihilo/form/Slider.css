@@ -47,11 +47,9 @@
 	width:15px;
 	height:18px;
 	background:url("../images/preciseSliderThumb.png") no-repeat center top;
-	#background:url("../images/preciseSliderThumb.gif") no-repeat center top;
 }
 .nihilo .dijitSliderFocused .dijitSliderImageHandleH {
 	background-image:url("../images/preciseSliderThumbFocus.png");
-	#background-image:url("../images/preciseSliderThumbFocus.gif");
 }
 
 .nihilo .dijitSliderLeftBumper {
@@ -71,12 +69,10 @@
 	width:20px;
 	height:15px;
 	background:url("../images/sliderThumb.png") no-repeat center center;
-	#background:url("../images/sliderThumb.gif") no-repeat center center;
 }
 
 .nihilo .dijitSliderFocused .dijitSliderImageHandleV {
 	background-image:url("../images/sliderThumbFocus.png");
-	#background-image:url("../images/sliderThumbFocus.gif");
 }
 
 .nihilo .dijitSliderBottomBumper {
@@ -94,12 +90,10 @@
 .nihilo .dijitSliderIncrementIconH,
 .nihilo .dijitSliderIncrementIconV {
 	background:url('../images/spriteRoundedIconsSmall.png') no-repeat -45px top;
-	#background:url('../images/spriteRoundedIconsSmall.gif') no-repeat -45px top;
 	width:15px; height:15px;
 }
 .nihilo .dijitSliderIncrementIconH {
 	background:url('../images/spriteRoundedIconsSmall.png') no-repeat -30px top;
-	#background:url('../images/spriteRoundedIconsSmall.gif') no-repeat -30px top;
 }
 
 .nihilo .dijitSliderDecrementIconH,
@@ -107,11 +101,9 @@
 	width:15px;
 	height:15px;
 	background:url('../images/spriteRoundedIconsSmall.png') no-repeat -15px top;
-	#background:url('../images/spriteRoundedIconsSmall.gif') no-repeat -15px top;
 }
 .nihilo .dijitSliderDecrementIconH {
 	background:url('../images/spriteRoundedIconsSmall.png') no-repeat 0 top;
-	#background:url('../images/spriteRoundedIconsSmall.gif') no-repeat 0 top;
 }
 
 .nihilo .dijitSliderButtonInner {

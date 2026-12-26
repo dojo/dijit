@@ -97,7 +97,7 @@ There are three areas of styling for the Menu:
 .dj_ie .claro .dijitMenuPassive .dijitMenuItemHover,
 .dj_ie .claro .dijitMenuPassive .dijitMenuItemSelected {
 	// Selectivity set to override ComboBox rules below.
-	// If this rule isn't present, on IE6 hovering an item in the ComboBox drop down causes two
+	// If this rule isn't present, on IE compatibility mode hovering an item in the ComboBox drop down causes two
 	// items to be highlighted (except when hovering the first item in the list)
 	padding-top: 6px;
 	padding-bottom: 5px;
@@ -137,10 +137,6 @@ There are three areas of styling for the Menu:
 	background-position: -15px 50%;	/* unchecked checkbox */
 	width:15px;
 	height:16px;
-}
-.dj_ie6 .claro .dijitCheckedMenuItem .dijitMenuItemIcon,
-.dj_ie6 .claro .dijitRadioMenuItem .dijitMenuItemIcon {
-	background-image: url(@image-form-checkbox-and-radios-ie6);
 }
 .claro .dijitCheckedMenuItemChecked .dijitCheckedMenuItemIcon {
 	background-position: 0 50%;	/* checked checkbox */

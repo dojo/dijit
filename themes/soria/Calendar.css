@@ -7,10 +7,6 @@
 	background-image: url("images/spriteRoundedIconsSmall.png");
 	background-repeat: no-repeat;
 }
-.dj_ie6 .soria .dijitCalendarIncrementControl {
-	font-size:.1em;
-	background-image: url("images/spriteRoundedIconsSmall.gif");
-}
 
 .soria .dijitA11ySideArrow {
 	display: none;
@@ -36,10 +32,6 @@
 	padding-top:.3em;
 	padding-bottom:.2em;
 	text-align:center;
-}
-.dj_ie6 .soria .dijitCalendarMonthContainer th {
-	padding-top:.2em;
-	padding-bottom:.1em;
 }
 
 .soria .dijitCalendarDayLabelTemplate {

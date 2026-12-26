@@ -50,11 +50,6 @@
 }
 .soria .dijitSliderFocused .dijitSliderImageHandleH {
 	background-image:url("../images/preciseSliderThumbFocus.png");
-	#background-image:url("../images/preciseSliderThumbFocus.gif");
-}
-
-.dj_ie6 .soria .dijitSliderImageHandleH {
-	background-image:url("../images/preciseSliderThumb.gif");
 }
 
 .soria .dijitSliderLeftBumper {
@@ -74,12 +69,10 @@
 	width:20px;
 	height:15px;
 	background:url("../images/sliderThumb.png") no-repeat center center;
-	#background:url("../images/sliderThumb.gif") no-repeat center center;
 }
 
 .soria .dijitSliderFocused .dijitSliderImageHandleV {
 	background-image:url("../images/sliderThumbFocus.png");
-	#background-image:url("../images/sliderThumbFocus.gif");
 }
 
 .soria .dijitSliderBottomBumper {
@@ -97,12 +90,10 @@
 .soria .dijitSliderIncrementIconH,
 .soria .dijitSliderIncrementIconV {
 	background:url('../images/spriteRoundedIconsSmall.png') no-repeat -45px top;
-	#background:url('../images/spriteRoundedIconsSmall.gif') no-repeat -45px top;
 	width:15px; height:15px;
 }
 .soria .dijitSliderIncrementIconH {
 	background:url('../images/spriteRoundedIconsSmall.png') no-repeat -30px top;
-	#background:url('../images/spriteRoundedIconsSmall.gif') no-repeat -30px top;
 }
 
 .soria .dijitSliderDecrementIconH,
@@ -110,11 +101,9 @@
 	width:15px;
 	height:15px;
 	background:url('../images/spriteRoundedIconsSmall.png') no-repeat -15px top;
-	#background:url('../images/spriteRoundedIconsSmall.gif') no-repeat -15px top;
 }
 .soria .dijitSliderDecrementIconH {
 	background:url('../images/spriteRoundedIconsSmall.png') no-repeat 0 top;
-	#background:url('../images/spriteRoundedIconsSmall.gif') no-repeat 0 top;
 }
 
 .soria .dijitSliderButtonInner {

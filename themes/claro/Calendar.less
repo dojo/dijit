@@ -1,17 +1,17 @@
 /* Calendar
- * 
+ *
  * Styling Calendar mainly includes:
- * 
+ *
  * 1. Calendar container
  * 		.dijitCalendar - main container
  * 		.dijitCalendarHover / .dijitCalendarActive - states e.g. hover,active
- * 
+ *
  * 2. Month
  * 		.dijitCalendarMonthContainer
  * 		.dijitCalendarMonthLabel
  *      .dijitCalendarDecrease / .dijitCalendarDecrease - icons for switching to previous/next month
  *      .dijitCalendarArrowActive .dijitCalendarDecrease - states e.g. hover,active
- * 
+ *
  * 3. Date
  * 		.dijitCalendarDayLabelTemplate - week day column header e.g. S M T W T F S
  * 		.dijitCalendarDateTemplate - date label wrapper
@@ -19,15 +19,15 @@
  *      .dijitCalendarSelectedDate .dijitCalendarDateLabel - styles for selected date
  * 		.dijitCalendarDisabledDate .dijitCalendarDateLabel - styles for disabled date
  * 		.dijitCalendarActiveDate .dijitCalendarDateLabel - states e.g. hover,active
- * 
+ *
  * 4. Year
  * 		.dijitCalendarYearContainer
  * 		.dijitCalendarYearLabel
  * 		.dijitCalendarPreviousYear /.dijitCalendarNextYear
  *      .dijitCalendarNextYearHover / .dijitCalendarPreviousYearHover - states e.g. hover,active
- *      
+ *
  * 5. Dropdown Month Menu
- * 		.dijitCalendarMonthMenu - menu container     
+ * 		.dijitCalendarMonthMenu - menu container
  * 		.dijitCalendarMonthMenu .dijitCalendarMonthLabel - month label in menu item
  * 		.dijitCalendarMonthMenu .dijitCalendarMonthLabelHover - menu item hover state
  */
@@ -46,9 +46,6 @@
 
 	text-align:center;
 	padding:6px 5px 3px 5px;
-}
-.dj_ie6 .claro .dijitCalendar {
-	background-image:none;	// because on IE6 background-image overrides background-color
 }
 .claro .dijitCalendar img {
 	border:none;
@@ -81,9 +78,6 @@
 	height:16px;
 	background-image: url(@image-calendar-arrows);
 	background-repeat: no-repeat;
-}
-.dj_ie6 .claro .dijitCalendarIncrementControl {
-	background-image: url(@image-calendar-arrows-ie6);
 }
 .claro .dijitCalendarIncrease {
 	background-position:-18px 0;
@@ -134,14 +128,11 @@
 	text-align:center;
 	color: @text-color;
 }
-.dj_ie6 .claro .dijitCalendarDateTemplate {
-	background-image: none;
-}
 .claro .dijitCalendarPreviousMonth,
 .claro .dijitCalendarNextMonth {
 	background-color: @calendar-adjacentmonth-background-color;
 	background-image:none;
-	border-bottom:solid 1px @minor-border-color;	/* todo: redundant with above .dijitCalendarDateTemplate rule */	
+	border-bottom:solid 1px @minor-border-color;	/* todo: redundant with above .dijitCalendarDateTemplate rule */
 }
 .claro .dijitCalendarDateTemplate .dijitCalendarDateLabel {
 	text-decoration:none;
@@ -170,7 +161,7 @@
 	font-size: 1.17em;
 }
 .claro .dijitCalendarYearLabel span {
-	/* trying to center next/current/previous year vertically, doesn't work on IE6/7 though */
+	/* trying to center next/current/previous year vertically, doesn't work in IE compatibility mode though */
 	vertical-align:middle;
 }
 .claro .dijitCalendarSelectedYear {
@@ -214,9 +205,6 @@
 	background-color: @calendar-date-pressed-background-color;
 	border:solid 1px @calendar-date-pressed-border-color;
 	.transition-duration(.1s);
-}
-.dj_ie6 .claro .dijitCalendarActiveDate .dijitCalendarDateLabel {
-	background-image:none;
 }
 /* End Active Calendar Style */
 /* Selected Calendar Style */

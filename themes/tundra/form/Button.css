@@ -90,9 +90,6 @@
 .tundra .dijitTextBox .dijitArrowButtonInner {
 	background-position: 0 center;
 }
-.dj_ie6 .tundra .dijitArrowButtonInner {
-	background-image:url("../images/spriteArrows.gif");
-}
 .tundra .dijitLeftArrowButton .dijitArrowButtonInner {
 	background-position: -7px center;
 }

@@ -131,7 +131,7 @@
 	min-width: 60px;
 	text-align: center;
 
-	// gradient (CSS gradient, with backup image for IE6-9)
+	// gradient (CSS gradient, with backup image for IE8-9)
 	background-image: url("images/tabTopUnselected.png");
 	background-repeat: repeat-x;
 	.unselected-tab-gradient(top);
@@ -144,7 +144,7 @@
 	padding-bottom: 4px;
 	padding-top: 9px;
 
-	// gradient (CSS gradient, with backup image for IE6-9)
+	// gradient (CSS gradient, with backup image for IE8-9)
 	background-image: url("images/tabTopSelected.png");
 	.topBottom-selected-tab-gradient (top);
 
@@ -164,7 +164,7 @@
 	min-width: 60px;
 	text-align: center;
 
-	// gradient (CSS gradient, with backup image for IE6-9)
+	// gradient (CSS gradient, with backup image for IE8-9)
 	background-image: url("images/tabBottomUnselected.png");
 	background-repeat: repeat-x;
 	background-position: bottom;
@@ -178,7 +178,7 @@
 	padding-bottom: 9px;
 	padding-top: 4px;
 
-	// gradient (CSS gradient, with backup image for IE6-9)
+	// gradient (CSS gradient, with backup image for IE8-9)
 	background-image: url("images/tabBottomSelected.png");
 	.topBottom-selected-tab-gradient (bottom);
 
@@ -193,7 +193,7 @@
 	margin-bottom: 1px;
 	padding:3px 8px 4px 4px;
 
-	// gradient (CSS gradient, with backup image for IE6-9)
+	// gradient (CSS gradient, with backup image for IE8-9)
 	background-image: url("images/tabLeftUnselected.png");
 	background-repeat: repeat-y;
 	.unselected-tab-gradient(left);
@@ -204,7 +204,7 @@
 	border-right-width: 0;
 	padding-right: 9px;
 
-	// gradient (CSS gradient, with backup image for IE6-9)
+	// gradient (CSS gradient, with backup image for IE8-9)
 	background-image: url("images/tabLeftSelected.png");
 	.alpha-white-gradient (left, 0.5,0px, 1,30px);  // 1/2 inch blue gradient, remainder white
 
@@ -219,7 +219,7 @@
 	margin-bottom: 1px;
 	padding:3px 8px 4px 4px;
 
-	// gradient (CSS gradient, with backup image for IE6-9)
+	// gradient (CSS gradient, with backup image for IE8-9)
 	background-image: url("images/tabRightUnselected.png");
 	background-repeat: repeat-y;
 	background-position: right;
@@ -230,7 +230,7 @@
 	padding-left: 5px;
 	border-left-width: 0;
 
-	// gradient (CSS gradient, with backup image for IE6-9)
+	// gradient (CSS gradient, with backup image for IE8-9)
 	background-image: url("images/tabRightSelected.png");
 	.alpha-white-gradient (right, 0.5,0px, 1,30px);	// 1/2 inch blue gradient, remainder white
 
@@ -351,10 +351,4 @@
 }
 .claro .dijitTabPaneWrapperNested {
 	border: none;/* prevent double border */
-}
-
-.claro .dijitTabContainer .dijitTab,
-.claro .dijitTabContainer .tabStripButton {
-    // IE6 can't handle background-image and background-color on same node
-	_background-image: none;
 }
