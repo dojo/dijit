@@ -481,7 +481,7 @@ define([
 				// <div> (which has the correct height set by Editor)
 				ifr.style.height = "100%";
 			}else{
-				if(has("ie") >= 7){
+				if(has("ie")){
 					if(this.height){
 						ifr.style.height = this.height;
 					}

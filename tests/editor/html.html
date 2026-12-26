@@ -65,9 +65,9 @@
 
 			// This is testing a bug with IE and malformed HTML.   Since the HTML is malformed different
 			// browsers get different results (but still results that can't be considered errors).   The
-			// only browsers that get error results are IE.   Thus limiting the test to IE6-8.
+			// only browsers that get error results are IE.   Thus limiting the test to IE8 and IE compatibility mode.
 			if(has("ie") < 9){
-				doh.register("IE6-8", [
+				doh.register("IE8 and IE compatibility mode", [
 					function graph(){
 						var html = htmlAPI.getChildrenHtml(dom.byId("graph"));
 						html = lang.trim(html.replace(/\s+/g, " ").replace(/>\s*</g, "><")).toUpperCase();

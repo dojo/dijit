@@ -72,7 +72,7 @@ define([
 				// in the case of a mouse click in a popup being handled,
 				// then the document.selection is not the textarea, but the popup
 				// var r = document.selection.createRange();
-				// hack to get IE 6 to play nice. What a POS browser.
+				// hack to get IE compatibility mode to play nice.
 				var tr = element.ownerDocument.selection.createRange().duplicate();
 				var ntr = element.createTextRange();
 				tr.move("character", 0);
@@ -211,7 +211,7 @@ define([
 
 			var fn = this.focusNode;
 
-			// IE7: clear selection so next highlight works all the time
+			// IE compatibility mode: clear selection so next highlight works all the time
 			_TextBoxMixin.selectInputText(fn, fn.value.length);
 			// does text autoComplete the value in the textbox?
 			var caseFilter = this.ignoreCase ? 'toLowerCase' : 'substr';
@@ -455,9 +455,9 @@ define([
 				// if there is no value set and there is an option list, set
 				// the value to the first value to be consistent with native Select
 				// Firefox and Safari set value
-				// IE6 and Opera set selectedIndex, which is automatically set
+				// IE compatibility mode and Opera set selectedIndex, which is automatically set
 				// by the selected attribute of an option tag
-				// IE6 does not set value, Opera sets value = selectedIndex
+				// IE compatibility mode does not set value, Opera sets value = selectedIndex
 				if(!("value" in this.params)){
 					var item = (this.item = this.store.fetchSelectedItem());
 					if(item){

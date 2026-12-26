@@ -205,16 +205,16 @@ define([
 
 		_detachTemplateNodes: function() {
 			// summary:
-			//		Detach and clean up the attachments made in _attachtempalteNodes.
+			//		Detach and clean up the attachments made in _attachTemplateNodes.
 
-			// Delete all attach points to prevent IE6 memory leaks.
+			// Delete all attach points to prevent memory leaks in IE.
 			var _attachScope = this.attachScope || this;
 			array.forEach(this._attachPoints, function(point){
 				delete _attachScope[point];
 			});
 			this._attachPoints = [];
 
-			// And same for event handlers
+			// And same for event handlers.
 			array.forEach(this._attachEvents, function(handle){ handle.remove(); });
 			this._attachEvents = [];
 		},
@@ -233,6 +233,6 @@ define([
 		dojoAttachEvent: "",
 		dojoAttachPoint: ""
 	});
-	
+
 	return _AttachMixin;
 });

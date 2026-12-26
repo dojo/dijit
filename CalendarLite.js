@@ -10,7 +10,7 @@ define([
 	"dojo/dom-attr",
 	"dojo/_base/lang", // lang.getObject, lang.hitch
 	"dojo/on",
-	"dojo/sniff", // has("ie") has("webkit")
+	"dojo/sniff", // has("webkit")
 	"dojo/string", // string.substitute
 	"./_WidgetBase",
 	"./_TemplatedMixin",
@@ -516,14 +516,13 @@ define([
 			//		Set the current month to display as a label
 			var monthNames = this.dateLocaleModule.getNames('months', 'wide', 'standAlone', this.lang, month),
 				spacer =
-					(has("ie") == 6 ? "" : "<div class='dijitSpacer'>" +
+					"<div class='dijitSpacer'>" +
 						array.map(monthNames,function(s){
 							return "<div>" + s + "</div>";
-						}).join("") + "</div>");
+						}).join("") + "</div>";
 
 			// Set name of current month and also fill in spacer element with all the month names
-			// (invisible) so that the maximum width will affect layout.   But not on IE6 because then
-			// the center <TH> overlaps the right <TH> (due to a browser bug).
+			// (invisible) so that the maximum width will affect layout.
 			domAttr.set(this.domNode, "innerHTML",
 				spacer +
 					"<div class='dijitCalendarMonthLabel dijitCalendarCurrentMonthLabel'>" +

@@ -223,7 +223,7 @@
 							this.textbox.focusNode.focus();
 							doh.robot.sequence(dojo.hitch(this, function(){
 								dojo.byId("q01").focus();
-							}), 1000);	// time for promptMessage to appear on q04 (IE6 takes a while due to iframe)
+							}), 1000);	// time for promptMessage to appear on q04 (IE compatibility mode takes a while due to iframe)
 							doh.robot.sequence(d.getTestCallback(dojo.hitch(this, function(){
 								doh.is('Error', this.textbox.get('state'));
 								doh.is(false, this.textbox.isValid(), "isValid()");

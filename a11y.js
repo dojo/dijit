@@ -53,7 +53,7 @@ define([
 						}
 						body = contentDocument.body;
 					}catch(e1){
-						// contentWindow.document isn't accessible within IE7/8
+						// contentWindow.document isn't accessible within IE8 and IE compatibility mode
 						// if the iframe.src points to a foreign url and this
 						// page contains an element, that could get focus
 						try{

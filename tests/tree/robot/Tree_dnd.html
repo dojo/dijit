@@ -194,7 +194,7 @@
 
 							// Drag 'Cereals' and drop near bottom edge of 'Fruits'.
 							// It should become Fruits next-sibling aka Vegetables' prior-sibling
-							// Note: if mousemove duration is too small itemTree doesn't get onmouseout event on IE6/7,
+							// Note: if mousemove duration is too small itemTree doesn't get onmouseout event on IE compatibility mode,
 							// causing subsequent JS exceptions
 							robot.mouseMoveAt(cerealsTreeNode.domNode, 500, 100);
 							robot.mousePress({left: true}, 500);

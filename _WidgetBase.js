@@ -154,7 +154,7 @@ define([
 		"class": "",
 		_setClassAttr: { node: "domNode", type: "class" },
 
-		// Override automatic assigning type --> focusNode, it causes exception on IE6-8.
+		// Override automatic assigning type --> focusNode, it causes an exception on IE.
 		// Instead, type must be specified as ${type} in the template, as part of the original DOM.
 		_setTypeAttr: null,
 

@@ -89,7 +89,8 @@ define([
 						}
 					}
 				}else{
-					// IE6-7 code path
+					// IE legacy attributes collection code path (IE8+ quirks mode, IE compatibility mode),
+					// where neither dom-attributes-explicit nor dom-attributes-specified-flag is set
 					var clone = /^input$|^img$/i.test(node.nodeName) ? node : node.cloneNode(false);
 					var s = clone.outerHTML;
 					// Split up and manage the attrs via regexp

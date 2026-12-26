@@ -391,19 +391,6 @@
 					setTimeout(d.getTestCallback(function(){
 						doh.t(isVisible(popup.domNode), "popup is visible");
 
-						if(has("ie") <= 6){
-							// Test the BackgroundIFrame
-							var iframes = query("iframe", popup.domNode.parentNode);
-							doh.is(1, iframes.length, "one background iframe on IE6");
-
-							var popupCoords = domGeometry.position(popup.domNode),
-								iframeCoords = domGeometry.position(iframes[0]);
-							doh.is(popupCoords.x, iframeCoords.x, "x is same: " + popupCoords.x);
-							doh.is(popupCoords.y, iframeCoords.y, "y is same: " + popupCoords.y);
-							doh.is(popupCoords.w, iframeCoords.w, "w is same: " + popupCoords.w);
-							doh.is(popupCoords.h, iframeCoords.h, "h is same: " + popupCoords.h);
-							doh.is("", iframes[0].style.display, "not display:none");
-						}
 						// TODO: test stack
 					}), 500);
 
@@ -422,22 +409,6 @@
 					setTimeout(d.getTestCallback(function(){
 						doh.t(isVisible(nestedPopup.domNode), "nested popup is visible");
 
-						if(has("ie") <= 6){
-							// Test the BackgroundIFrame
-							var iframes = query("iframe", popup.domNode.parentNode);
-							doh.is(1, iframes.length, "one background iframe for popup");
-
-							iframes = query("iframe", nestedPopup.domNode.parentNode);
-							doh.is(1, iframes.length, "another background iframe for nested popup");
-
-							var popupCoords = domGeometry.position(nestedPopup.domNode),
-								iframeCoords = domGeometry.position(iframes[0]);
-							doh.is(popupCoords.x, iframeCoords.x, "x is same: " + popupCoords.x);
-							doh.is(popupCoords.y, iframeCoords.y, "y is same: " + popupCoords.y);
-							doh.is(popupCoords.w, iframeCoords.w, "w is same: " + popupCoords.w);
-							doh.is(popupCoords.h, iframeCoords.h, "h is same: " + popupCoords.h);
-							doh.is("", iframes[0].style.display, "not display:none");
-						}
 						// TODO: test stack
 					}), 500);
 

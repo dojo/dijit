@@ -46,7 +46,7 @@ define([
 				}
 				return stype; //String
 			}else{
-				// IE6-8
+				// IE8 and IE compatibility mode
 				return doc.selection.type.toLowerCase();
 			}
 		};
@@ -59,7 +59,7 @@ define([
 				var selection = win.getSelection();
 				return selection ? selection.toString() : ""; //String
 			}else{
-				// IE6-8
+				// IE8 and IE compatibility mode
 				if(this.getType() == 'control'){
 					return null;
 				}
@@ -87,7 +87,7 @@ define([
 				}
 				return null;
 			}else{
-				// IE6-8
+				// IE8 and IE compatibility mode
 				if(this.getType() == 'control'){
 					return null;
 				}
@@ -106,7 +106,7 @@ define([
 					var selection = win.getSelection();
 					return selection.anchorNode.childNodes[ selection.anchorOffset ];
 				}else{
-					// IE6-8
+					// IE8 and IE compatibility mode
 					var range = doc.selection.createRange();
 					if(range && range.item){
 						return doc.selection.createRange().item(0);
@@ -214,7 +214,7 @@ define([
 					selection.collapse(beginning);
 				}
 			}else{
-				// IE6-8
+				// IE8 and IE compatibility mode
 				var range = doc.selection.createRange();
 				range.collapse(beginning);
 				range.select();
@@ -231,7 +231,7 @@ define([
 				sel.deleteFromDocument();
 				return sel; //Selection
 			}else{
-				// IE6-8
+				// IE8 and IE compatibility mode
 				if(sel.type.toLowerCase() != "none"){
 					sel.clear();
 				}
@@ -269,7 +269,7 @@ define([
 					selection.selectAllChildren(element);
 				}
 			}else{
-				// IE6-8
+				// IE8 and IE compatibility mode
 				range = element.ownerDocument.body.createTextRange();
 				range.moveToElementText(element);
 				if(!nochangefocus){
@@ -307,7 +307,7 @@ define([
 					selection.addRange(range);
 				}
 			}else{
-				// IE6-8
+				// IE8 and IE compatibility mode
 				try{
 					var tg = element.tagName ? element.tagName.toLowerCase() : "";
 					if(tg === "img" || tg === "table"){
@@ -351,7 +351,7 @@ define([
 						}catch(e){ /* squelch */}
 					}
 				}else{
-					// IE6-8, so we can't use the range object as the pseudo
+					// IE8 and IE compatibility mode, so we can't use the range object as the pseudo
 					// range doesn't implement the boundary checking, we have to
 					// use IE specific crud.
 					range = doc.selection.createRange();
