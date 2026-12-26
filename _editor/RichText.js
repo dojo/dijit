@@ -145,6 +145,14 @@ define([
 		// isLoaded: [private] Boolean
 		isLoaded: false,
 
+		// contentSecurityPolicy: [const] String
+		//		Content Security Policy for the document inside the iframe, in addition to the policy of the page.
+		//		The default keeps script in the content (inline event handlers, `<script>`, `javascript:` URLs)
+		//		from running while it's edited. The editor's own code runs in the page and isn't affected.
+		//		This doesn't sanitize the value: get("value") still returns such markup.
+		//		Set to "" to only have the policy of the page.
+		contentSecurityPolicy: "script-src 'none'",
+
 		// _SEPARATOR: [private] String
 		//		Used to concat contents from multiple editors into a single string,
 		//		so they can be saved into a single `<textarea>` node.  See "name" attribute.
@@ -667,6 +675,9 @@ define([
 				"<html lang='" + string.escape(language) + "'" + (this.isLeftToRight() ? "" : " dir='rtl'") + ">",
 				"<head>",
 				"<meta http-equiv='Content-Type' content='text/html'>",
+				// Must come before anything that can load or run script.
+				this.contentSecurityPolicy ? "<meta http-equiv='Content-Security-Policy' content='" +
+					string.escape(this.contentSecurityPolicy) + "'>" : "",
 				title ? "<title>" + string.escape(title) + "</title>" : "",
 				"<style>",
 				"body,html {",
@@ -1853,8 +1864,9 @@ define([
 				domConstruct.destroy(this.domNode);
 				this.domNode = this.textarea;
 			}else{
-				// Note that this destroys the iframe
-				domAttr.set(this.domNode, "innerHTML", this.value);
+				// Note that this destroys the iframe.  Don't put the content into the page if destroy() is about to
+				// remove this.domNode: it would load images, and run event handlers that didn't run in the iframe.
+				domAttr.set(this.domNode, "innerHTML", this._discardContent ? "" : this.value);
 			}
 			delete this.iframe;
 
@@ -1875,8 +1887,9 @@ define([
 			this.editorObject = null;
 		},
 
-		destroy: function(){
+		destroy: function(/*Boolean*/ preserveDom){
 			if(!this.isClosed){
+				this._discardContent = !preserveDom;
 				this.close(false);
 			}
 			if(this._updateTimer){
