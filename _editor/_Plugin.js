@@ -22,7 +22,10 @@ define([
 
 			this.params = args || {};
 			lang.mixin(this, this.params);
-			this._attrPairNames = {};
+			// Null-prototype cache, so attribute names like "__proto__" or
+			// "constructor" are cached as ordinary own keys instead of hitting
+			// Object.prototype in _getAttrNames() below.
+			this._attrPairNames = typeof Object.create == "function" ? Object.create(null) : {};
 		},
 
 		// editor: [const] dijit.Editor
@@ -233,7 +236,13 @@ define([
 			//		This is equivalent to calling set(foo, "Howdy") and set(bar, 3)
 			if(typeof name === "object"){
 				for(var x in name){
-					this.set(x, name[x]);
+					// __proto__ is skipped here for the same reason _WidgetBase's hash
+					// branch skips it: assigning it via the scalar branch below replaces
+					// the prototype of this plugin instance rather than setting a
+					// property on it.
+					if(x !== "__proto__"){
+						this.set(x, name[x]);
+					}
 				}
 				return this;
 			}
@@ -298,12 +307,23 @@ define([
 		_set: function(/*String*/ name, /*anything*/ value){
 			// summary:
 			//		Helper function to set new value for specified attribute
+			if(name === "__proto__"){
+				// __proto__ is skipped here for the same reason _WidgetBase's _set()
+				// skips it: assigning it replaces the prototype of this plugin
+				// instance rather than setting a property on it. Guarded here as
+				// well as in set()'s hash branch above since _set() is also called
+				// directly, not only through set().
+				return;
+			}
 			this[name] = value;
 		}
 	});
 
 	// Hash mapping plugin name to factory, used for registering plugins
-	_Plugin.registry = {};
+	// Null-prototype hash, so a plugin name like "__proto__", "constructor" or
+	// "toString" that was never registered does not resolve to an inherited
+	// Object.prototype member when Editor.addPlugin() looks it up.
+	_Plugin.registry = typeof Object.create == "function" ? Object.create(null) : {};
 
 	return _Plugin;
 });
