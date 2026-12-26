@@ -36,10 +36,6 @@
 			-moz-box-sizing: border-box !important;
 			width: 330px !important;
 		}
-		.dj_ie6 .dijitSelect,
-		.dj_ie7 .dijitSelect {
-			width: 332px !important; /* lack of box-sizing support */
-		}
 		.dj_iequirks .dijitSelect {
 			width: 330px !important; /* lack of box-sizing support */
 		}
@@ -191,8 +187,7 @@
 					|| (attrMapAttr && textboxNode[attrMapAttr] > 0 && textboxNode[attrMapAttr] == comboboxNode[attrMapAttr]),
 					"comboboxPos " + attr + " " + textboxPos[attr] + " vs " + comboboxPos[attr]);
 				doh.t(Math.round(textboxPos[attr]) == Math.round(selectPos[attr])
-					|| (attrMapAttr && textboxNode[attrMapAttr] > 0 && textboxNode[attrMapAttr] == selectNode[attrMapAttr])
-					|| (dojo.isIE <= 7 && (Math.round(textboxPos[attr]) - Math.round(selectPos[attr]) == 2)), // box-sizing issue
+					|| (attrMapAttr && textboxNode[attrMapAttr] > 0 && textboxNode[attrMapAttr] == selectNode[attrMapAttr]),
 					"selectPos " + attr + " " + textboxPos[attr] + " vs " + selectPos[attr]);
 				doh.t(Math.round(textboxPos[attr]) == Math.round(spinnerPos[attr])
 					|| (attrMapAttr && textboxNode[attrMapAttr] > 0 && textboxNode[attrMapAttr] == spinnerNode[attrMapAttr]),
@@ -321,10 +316,10 @@
 							var	paddedBoxPos = dojo.position(paddedBoxNode),
 								buttonPos = dojo.position(buttonNode),
 								offset = Math.min(Math.abs(paddedBoxPos.x + paddedBoxPos.w - buttonPos.x), Math.abs(buttonPos.x + buttonPos.w - paddedBoxPos.x));
-							// IE 6 & quirks float bug(s) causes a known 3px margin between input field & validation icon 
+							// Quirks mode float bug(s) causes a known 3px margin between input field & validation icon 
 							// Fix could be .dj_ie .dijitInputField { float:right; }
 							// But this breaks even more the tests, dojo.position() bug?
-							if(dojo.isIE < 7 || dojo.isQuirks)
+							if(dojo.isQuirks)
 								doh.t(offset <= 4, "button node horizontally just left or right (" + offset + ") of padded input node: input x/w = " + paddedBoxPos.x+"/"+paddedBoxPos.w + ", button x/w = " + buttonPos.x+"/"+buttonPos.w);
 							else
 								doh.t(offset <= 1, "button node horizontally just left or right (" + offset + ") of padded input node: input x/w = " + paddedBoxPos.x+"/"+paddedBoxPos.w + ", button x/w = " + buttonPos.x+"/"+buttonPos.w);
@@ -422,10 +417,10 @@
 								paddedBoxPos = dojo.position(widget.focusNode.parentNode),
 								offset = Math.min(Math.abs(paddedBoxPos.x + paddedBoxPos.w - validationPos.x), Math.abs(validationPos.x + validationPos.w - paddedBoxPos.x));
 
-							// IE 6 & quirks float bug(s) causes a known 3px margin between input field & validation icon 
+							// Quirks mode float bug(s) causes a known 3px margin between input field & validation icon 
 							// Fix could be .dj_ie .dijitInputField { float:right; }
 							// But this breaks even more the tests, dojo.position() bug?
-							if(dojo.isIE < 7 || dojo.isQuirks)
+							if(dojo.isQuirks)
 								doh.t(offset <= 4, "padded textbox horizontally just left or right (" + offset + ") of validation node: valiation node x/w = " + validationPos.x+"/"+validationPos.w + ", pad box x/w = " + paddedBoxPos.x+"/"+paddedBoxPos.w);
 							else
 								doh.t(offset <= 1, "padded textbox horizontally just left or right (" + offset + ") of validation node: valiation node x/w = " + validationPos.x+"/"+validationPos.w + ", pad box x/w = " + paddedBoxPos.x+"/"+paddedBoxPos.w);
@@ -522,11 +517,6 @@
 
 		function directionOnChange(direction){
 			dojo.query('[widgetId]', testtable).forEach(function(node){
-				if(dojo.isIE == 7){ // IE layout bugs
-					dojo.query('INPUT', node).forEach(function(node){
-						node.className = node.className;
-					});
-				}
 				node.style.direction = direction;
 				node.parentNode.style.direction = direction;
 				dojo.forEach(node.className.split(' '), function(cls){
@@ -557,24 +547,10 @@
 
 		function sizeOnChange(size){
 			testtable.style.fontSize = size;
-			dojo.query('[widgetId]', testtable).forEach(function(node){
-				if(dojo.isIE == 7){ // IE layout bugs
-					dojo.query('INPUT', node).forEach(function(node){
-						node.className = node.className;
-					});
-				}
-			});
 		}
 
 		function paddingOnChange(padding){
 			testtable.className = padding;
-			dojo.query('[widgetId]', testtable).forEach(function(node){
-				if(dojo.isIE == 7){ // IE layout bugs
-					dojo.query('INPUT', node).forEach(function(node){
-						node.className = node.className;
-					});
-				}
-			});
 		}
 	</script>
 	<table style="background-color:cyan;" border="1" role="presentation">

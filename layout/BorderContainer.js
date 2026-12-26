@@ -105,7 +105,7 @@ define([
 			if(this.fake){
 				domConstruct.destroy(this.fake);
 			}
-			if(!(this._resize = this.live)){ //TODO: disable live for IE6?
+			if(!(this._resize = this.live)){
 				// create fake splitter to display at old position while we drag
 				(this.fake = this.domNode.cloneNode(true)).removeAttribute("id");
 				domClass.add(this.domNode, "dijitSplitterShadow");

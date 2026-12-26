@@ -214,7 +214,7 @@ define([
 			//		Returns the current scroll of the tabs where 0 means
 			//		"scrolled all the way to the left" and some positive number, based on #
 			//		of pixels of possible scroll (ex: 1000) means "scrolled all the way to the right"
-			return (this.isLeftToRight() || has("ie") < 8 || (has("trident") && has("quirks")) || has("webkit")) ?
+			return (this.isLeftToRight() || (has("trident") && has("quirks")) || has("webkit")) ?
 				this.scrollNode.scrollLeft :
 				domStyle.get(this.containerNode, "width") - domStyle.get(this.scrollNode, "width")
 					+ (has("trident") || has("edge") ? -1 : 1) * this.scrollNode.scrollLeft;
@@ -228,7 +228,7 @@ define([
 			//		to achieve that scroll.
 			//
 			//		This method is to adjust for RTL funniness in various browsers and versions.
-			if(this.isLeftToRight() || has("ie") < 8 || (has("trident") && has("quirks")) || has("webkit")){
+			if(this.isLeftToRight() || (has("trident") && has("quirks")) || has("webkit")){
 				return val;
 			}else{
 				var maxScroll = domStyle.get(this.containerNode, "width") - domStyle.get(this.scrollNode, "width");
@@ -461,7 +461,7 @@ define([
 		containerId: "",
 
 		// -1 so user can't tab into the button, but so that button can still be focused programatically.
-		// Because need to move focus to the button (or somewhere) before the menu is hidden or IE6 will crash.
+		// Because need to move focus to the button (or somewhere) before the menu is hidden or IE compatibility mode will crash.
 		tabIndex: "-1",
 
 		isLoaded: function(){

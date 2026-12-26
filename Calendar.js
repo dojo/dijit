@@ -10,13 +10,12 @@ define([
 	"dojo/keys", // keys
 	"dojo/_base/lang", // lang.hitch
 	"dojo/on",
-	"dojo/sniff", // has("ie")
 	"./CalendarLite",
 	"./_Widget",
 	"./_CssStateMixin",
 	"./_TemplatedMixin",
 	"./form/DropDownButton"
-], function(array, date, local, declare, domAttr, domClass, domConstruct, kernel, keys, lang, on, has,
+], function(array, date, local, declare, domAttr, domClass, domConstruct, kernel, keys, lang, on,
 			CalendarLite, _Widget, _CssStateMixin, _TemplatedMixin, DropDownButton){
 
 	// module:
@@ -276,10 +275,9 @@ define([
 			this.dropDown.set("months", monthNames);
 
 			// Set name of current month and also fill in spacer element with all the month names
-			// (invisible) so that the maximum width will affect layout.   But not on IE6 because then
-			// the center <TH> overlaps the right <TH> (due to a browser bug).
+			// (invisible) so that the maximum width will affect layout.
 			domAttr.set(this.containerNode, "innerHTML",
-				(has("ie") == 6 ? "" : "<div class='dijitSpacer'>" + this.dropDown.domNode.innerHTML + "</div>") +
+				"<div class='dijitSpacer'>" + this.dropDown.domNode.innerHTML + "</div>" +
 					"<div class='dijitCalendarMonthLabel dijitCalendarCurrentMonthLabel'>" + monthNames[month.getMonth()] + "</div>");
 		}
 	});

@@ -357,7 +357,7 @@
 							if(spinner.constraints.max){
 								doh.is(spinner.focusNode.getAttribute("aria-valuemax"), spinner.constraints.max, spinner.id + ": aria-valuemax");
 							}else{
-								if(spinner.focusNode.hasAttribute){		// not available on IE6/7
+								if(spinner.focusNode.hasAttribute){		// not available in IE compatibility mode
 									doh.f(spinner.focusNode.hasAttribute("aria-valuemax"), spinner.id + ": aria-valuemax");
 								}
 							}
@@ -369,7 +369,7 @@
 							if(spinner.constraints.min){
 								doh.is(spinner.focusNode.getAttribute("aria-valuemin"), spinner.constraints.min, spinner.id + ": aria-valuemin");
 							}else{
-								if(spinner.focusNode.hasAttribute){		// not available on IE6/7
+								if(spinner.focusNode.hasAttribute){		// not available in IE compatibility mode
 									doh.f(spinner.focusNode.hasAttribute("aria-valuemin"), spinner.id + ": aria-valuemin");
 								}
 							}
@@ -380,14 +380,14 @@
 							if(spinner.constraints.min){
 								doh.is(spinner.focusNode.getAttribute("aria-valuemin"), spinner.constraints.min, spinner.id + ": aria-valuemin");
 							}else{
-								if(spinner.focusNode.hasAttribute){		// not available on IE6/7
+								if(spinner.focusNode.hasAttribute){		// not available in IE compatibility mode
 									doh.f(spinner.focusNode.hasAttribute("aria-valuemin"), spinner.id + ": aria-valuemin");
 								}
 							}
 							if(spinner.constraints.max){
 								doh.is(spinner.focusNode.getAttribute("aria-valuemax"), spinner.constraints.max, spinner.id + ": aria-valuemax");
 							}else{
-								if(spinner.focusNode.hasAttribute){		// not available on IE6/7
+								if(spinner.focusNode.hasAttribute){		// not available in IE compatibility mode
 									doh.f(spinner.focusNode.hasAttribute("aria-valuemax"), spinner.id + ": aria-valuemax");
 								}
 							}

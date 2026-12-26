@@ -167,9 +167,6 @@
 					runTest: function(){
 						new dojox.mobile.CheckBox({id:"mobile_programmatic", checked:true,"aria-label":"check3mobile"}).placeAt("mobile_programmatic_container", "first");
 						var mobile_programmatic = dijit.byId('mobile_programmatic');
-						if(dojo.isIE < 8){ // older IE ignores setting checked after creation but before appending to the DOM
-							dojo.attr(mobile_programmatic.focusNode, "checked", mobile_programmatic.checked);
-						}
 						var pos = dojo.position(mobile_programmatic.domNode, true);
 						doh.t(pos.w > 0 && pos.h > 0 && pos.x > 0 && pos.y > 0, 'mobile position');
 						doh.t(!!mobile_programmatic.focusNode.checked, 'mobile HTML element checked');

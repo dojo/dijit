@@ -14,8 +14,8 @@ define([
 
 	// Flag for whether to create background iframe behind popups like Menus and Dialog.
 	// A background iframe is useful to prevent problems with popups appearing behind applets/pdf files,
-	// and is also useful on older versions of IE (IE6 and IE7) to prevent the "bleed through select" problem.
-	// By default, it's enabled for IE6-11, excluding Windows Phone 8.
+	// and is also useful on older versions of IE (IE8) to prevent the "bleed through select" problem.
+	// By default, it's enabled for IE8-11, excluding Windows Phone 8.
 	// TODO: For 2.0, make this false by default.  Also, possibly move definition to has.js so that this module can be
 	// conditionally required via  dojo/has!bgIfame?dijit/BackgroundIframe
 	has.add("config-bgIframe",
@@ -74,7 +74,7 @@ define([
 		if(has("config-bgIframe")){
 			var iframe = (this.iframe = _frames.pop());
 			node.appendChild(iframe);
-			if(has("ie")<7 || has("quirks")){
+			if(has("quirks")){
 				this.resize(node);
 				this._conn = on(node, 'resize', lang.hitch(this, "resize", node));
 			}else{
@@ -90,7 +90,7 @@ define([
 		resize: function(node){
 			// summary:
 			//		Resize the iframe so it's the same size as node.
-			//		Needed on IE6 and IE/quirks because height:100% doesn't work right.
+			//		Needed on IE/quirks because height:100% doesn't work right.
 			if(this.iframe){
 				domStyle.set(this.iframe, {
 					width: node.offsetWidth + 'px',

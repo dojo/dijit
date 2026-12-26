@@ -43,7 +43,7 @@ define([
 
 		buildRendering: function(){
 			this.inherited(arguments);
-			if(has("ie") && this.cols){ // attribute selectors is not supported in IE6
+			if(has("ie") && this.cols){ // attribute selectors may not be supported in IE compatibility mode
 				domClass.add(this.textbox, "dijitTextAreaCols");
 			}
 		},
