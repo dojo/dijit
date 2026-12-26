@@ -1,11 +1,17 @@
 These are "less" files that compile into the CSS of claro.
 
-1. Install node from http://nodejs.org/#download
-	
+1. Install Node.js from https://nodejs.org/ and install dependencies:
+
+  $ npm install
+
 2. To compile all the files:
 
-  $ cd dijit/themes/claro
+  $ npm run build:css
+
+  Or from within this directory:
+
   $ node compile.js
 
+Note: Compilation requires Less 1.3.x–1.7.x.
 
-See http://lesscss.org/ and https://github.com/cloudhead/less.js/ for more information.
+See https://lesscss.org/ and https://github.com/less/less.js for more information.

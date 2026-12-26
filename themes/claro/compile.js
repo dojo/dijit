@@ -1,11 +1,11 @@
 // Script to process all the less files and convert them to CSS files
-// Run from themes/dijit/claro like:
+// Run from dijit/themes/claro like:
 //
 //	$ node compile.js
 
 var fs = require('fs'),		// file system access
 	path = require('path'),	// get directory from file name
-	less = require('../../../util/less/lib/less');	// less processor
+	less = require('less');	// less processor
 
 var options = {
 	compress: false,
