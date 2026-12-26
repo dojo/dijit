@@ -178,6 +178,70 @@
 					var widget = new MyWidget({name: "length"});
 					doh.isNot(undefined, widget.focusNode, "focusNode");
 					doh.isNot(undefined, widget.spanNode, "spanNode");
+				},
+
+				// Variables inside of a JavaScript string need escaping for JavaScript as well as for HTML
+				function scriptAttributes(){
+					var MyWidget = declare([_WidgetBase, _TemplatedMixin], {
+						text: "a'b\"c\\d\n<e>&amp;",
+						num: 5,
+						expr: "{a: 'b'}",
+						raw: "it\\'s",
+						empty: null,
+						templateString: "<div data-dojo-props=\"s: '${text}', d: &quot;${text}&quot;, n: ${num}, e: ${expr}, r: '${!raw}', z: '${empty}'\"" +
+							" title=\"'${text}'\" onclick='foo(\"it\\&#39;s ${text}\", ${num})'>'${text}'</div>"
+					});
+					var node = new MyWidget().domNode,
+						text = "a'b\"c\\d\n<e>&amp;",
+						escaped = "a\\u0027b\\u0022c\\u005cd\\u000a<e>&amp;";
+					doh.is("s: '" + escaped + "', d: \"" + escaped + "\", n: 5, e: {a: 'b'}, r: 'it\\'s', z: ''",
+						node.getAttribute("data-dojo-props"), "data-dojo-props");
+					doh.is("foo(\"it\\'s " + escaped + "\", 5)", node.getAttribute("onclick"), "onclick");
+					doh.is("'" + text + "'", node.getAttribute("title"), "title");
+					doh.is("'" + text + "'", node.firstChild.nodeValue, "content");
+				},
+
+				// Slashes, comment marks and other attributes are no problem as long as they are inside of quotes
+				function scriptStrings(){
+					var MyWidget = declare([_WidgetBase, _TemplatedMixin], {
+						text: "it's",
+						templateString: "<div title=\"onclick='f(&quot;${text}&quot;)'\" data-dojo-props=\"a: [1, 'http://${text}/*'], b: x &amp;&amp; '&amp;nbsp;${text}'\"></div>"
+					});
+					var node = new MyWidget().domNode;
+					doh.is("a: [1, 'http://it\\u0027s/*'], b: x && '&nbsp;it\\u0027s'", node.getAttribute("data-dojo-props"), "data-dojo-props");
+					doh.is("onclick='f(\"it's\")'", node.getAttribute("title"), "title");
+				},
+
+				// Values aren't searched for variables, not even the result of a custom _escapeValue()
+				function scriptOnce(){
+					var MyWidget = declare([_WidgetBase, _TemplatedMixin], {
+						text: "{num}",
+						num: 5,
+						quote: function(value){ return "'" + value + "'"; },
+						_escapeValue: function(value){ return value == "5" ? "${text}" : this.inherited(arguments); },
+						templateString: "<div data-dojo-props=\"a: '$${text}', b: '${num}', c: '${text:quote}'\">$${text}</div>"
+					});
+					var node = new MyWidget().domNode;
+					doh.is("a: '${num}', b: '${text}', c: '\\u0027{num}\\u0027'", node.getAttribute("data-dojo-props"));
+					doh.is("${num}", node.innerHTML);
+				},
+
+				// After a comment, a regular expression or a division, variables are only escaped for HTML, because it isn't
+				// clear where strings start.   Escaping expr for JavaScript would break the first two.
+				function scriptUnsure(){
+					array.forEach([
+						"/* don't */ a: ${expr}, s: '${text}'",
+						"a: /'/, b: ${expr}, s: '${text}'",
+						"a: 4 / 2, s: '${text}'"
+					], function(script){
+						var MyWidget = declare([_WidgetBase, _TemplatedMixin], {
+							text: "x\\ny",
+							expr: "{a: 'b'}",
+							templateString: "<div data-dojo-props=\"" + script + "\"></div>"
+						});
+						doh.is(script.replace("${expr}", "{a: 'b'}").replace("${text}", "x\\ny"),
+							new MyWidget().domNode.getAttribute("data-dojo-props"));
+					});
 				}
 			]);
 

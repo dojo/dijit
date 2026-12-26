@@ -12,6 +12,27 @@ define([
 	// module:
 	//		dijit/_TemplatedMixin
 
+	// Matches the start of an attribute, up to a ${foo} that's inside of a JavaScript string: complete strings and other
+	// characters, and then a string that's still open.   A slash or backslash outside of a string doesn't match, because
+	// it may belong to a comment or a regular expression.
+	var openString = /^[^"']*["'](?:[^"'`\/\\]|(["'`])(?:\\[\s\S]|(?!\1)[^\\])*\1)*(["'`])(?:\\[\s\S]|(?!\2)[^\\])*$/;
+
+	function inScriptString(/*String*/ text){
+		// summary:
+		//		Whether a ${foo} variable that follows this start of an attribute is inside of a JavaScript string,
+		//		ex: data-dojo-props="label: '${foo}'".   Returns false if it isn't sure.
+		return !/&(?!(?:quot|apos|#39|amp);)(?:#|\w+;)/.test(text) &&
+			openString.test(text.replace(/&quot;/g, '"').replace(/&(?:apos|#39);/g, "'"));
+	}
+
+	function escapeScriptString(/*String*/ val){
+		// summary:
+		//		Escape a value to be inserted into a JavaScript (or JSON5) string literal
+		return val.replace(/[\\'"`$\r\n\u2028\u2029]/g, function(ch){
+			return "\\u" + ("000" + ch.charCodeAt(0).toString(16)).slice(-4);
+		});
+	}
+
 	var _TemplatedMixin = declare("dijit._TemplatedMixin", _AttachMixin, {
 		// summary:
 		//		Mixin for widgets that are instantiated from a template
@@ -22,6 +43,14 @@ define([
 		//
 		//		Don't put style attributes in it, because a Content Security Policy without 'unsafe-inline' in
 		//		style-src blocks them.   Use CSS classes, or set the style of the node in buildRendering().
+		//
+		//		${foo} is replaced by the value of this.foo, escaped for HTML.   Inside of a string in data-dojo-props,
+		//		another data-...-props attribute or an event handler attribute (ex: data-dojo-props="label: '${foo}'")
+		//		it's escaped for JavaScript too.
+		//		That isn't done if there is a comment, a regular expression, a division, or an HTML entity other than
+		//		&quot;, &apos;, &#39; and &amp; before it in the same attribute.
+		//		A variable in data-dojo-props that isn't inside of quotes is evaluated as JavaScript.
+		//		${!foo} is inserted without escaping.
 		templateString: null,
 
 		// templatePath: [protected deprecated] String
@@ -55,15 +84,27 @@ define([
 			var className = this.declaredClass, _this = this;
 			// Cache contains a string because we need to do property replacement
 			// do the property replacement
-			return string.substitute(tmpl, this, function(value, key){
-				if(key.charAt(0) == '!'){ value = lang.getObject(key.substr(1), false, _this); }
-				if(typeof value == "undefined"){ throw new Error(className+" template:"+key); } // a debugging aide
-				if(value == null){ return ""; }
+			function substitute(variable, inScript){
+				return string.substitute(variable, _this, function(value, key){
+					if(key.charAt(0) == '!'){ value = lang.getObject(key.substr(1), false, _this); }
+					if(typeof value == "undefined"){ throw new Error(className+" template:"+key); } // a debugging aide
+					if(value == null){ return ""; }
 
-				// Substitution keys beginning with ! will skip the transform step,
-				// in case a user wishes to insert unescaped markup, e.g. ${!foo}
-				return key.charAt(0) == "!" ? value : this._escapeValue("" + value);
-			}, this);
+					// Substitution keys beginning with ! will skip the transform step,
+					// in case a user wishes to insert unescaped markup, e.g. ${!foo}
+					return key.charAt(0) == "!" ? value :
+						this._escapeValue(inScript ? escapeScriptString("" + value) : "" + value);
+				}, _this);
+			}
+
+			// Look at each attribute as a whole, to find the variables inside of JavaScript strings.   The browser undoes the
+			// HTML escaping before the JavaScript is evaluated, so a quote in such a value would end the string.
+			return tmpl.replace(/\$\{[^\s}]*\}|\s([\w:-]+)\s*=\s*(?:"[^"]*"|'[^']*')/g, function(match, name){
+				var isScript = /^on|^data-.+-props$/i.test(name || "");
+				return match.replace(/\$\{[^\s}]*\}/g, function(variable, pos){
+					return substitute(variable, isScript && inScriptString(match.slice(0, pos)));
+				});
+			});
 		},
 
 		_escapeValue: function(/*String*/ val){
