@@ -11,12 +11,14 @@
 			"doh/runner",
 			"dojo/dom",
 			"dojo/dom-construct",
+			"dojo/dom-style",
 			"dojo/parser",
 			"dijit/registry",
 			"dijit/tests/helpers",
 			"dijit/Editor",
+			"dijit/_editor/plugins/LinkDialog",
 			"dojo/domReady!"
-		], function(doh, dom, domConstruct, parser, registry, helpers, Editor){
+		], function(doh, dom, domConstruct, domStyle, parser, registry, helpers, Editor){
 
 			doh.register("setup", [
 				{
@@ -203,6 +205,43 @@
 						return makeEditor({ style: "font-family:a' data-marker='1" }).then(function(ed){
 							doh.f(ed.document.body.hasAttribute("data-marker"));
 							ed.destroy();
+						});
+					}
+				},
+				{
+					name: "font name cannot end the style element",
+					timeout: 5000,
+					runTest: function(){
+						var wrapper = domConstruct.create("div", null, document.body),
+							name = "\"</style><b id='marker'>x</b>\"";
+						wrapper.style.fontFamily = name;
+						var ed = new Editor({}, domConstruct.create("div", null, wrapper));
+						ed.startup();
+						return ed.onLoadDeferred.then(function(){
+							doh.is(null, ed.document.getElementById("marker"));
+							doh.is(domStyle.get(wrapper, "fontFamily"),
+								ed.window.getComputedStyle(ed.document.body).fontFamily, "font retained");
+							ed.destroy();
+							domConstruct.destroy(wrapper);
+						});
+					}
+				},
+				{
+					name: "link and image dialogs of an editor with a quote in its id",
+					timeout: 5000,
+					runTest: function(){
+						return makeEditor({ id: "it's", extraPlugins: ["createLink", "insertImage"] }).then(function(ed){
+							var d = new doh.Deferred(), plugins = ed._plugins.slice(-2);
+							plugins[0].button.loadDropDown(function(){
+								plugins[1].button.loadDropDown(d.getTestCallback(function(){
+									plugins.forEach(function(plugin){
+										doh.is(plugin._uniqueId + "_urlInput", plugin._urlInput.id);
+										doh.is(plugin._uniqueId + "_textInput", plugin._textInput.id);
+									});
+									ed.destroy();
+								}));
+							});
+							return d;
 						});
 					}
 				},

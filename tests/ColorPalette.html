@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html>
+<head>
+	<title>ColorPalette Automated (non-robot) Tests</title>
+
+	<script type="text/javascript" src="boilerplate.js"></script>
+
+	<script type="text/javascript">
+		require([
+			"doh/runner",
+			"dijit/ColorPalette",
+			"dojo/domReady!"
+		], function(doh, ColorPalette){
+
+			doh.register("color name with quotes", function(){
+				// "vert d'eau" is the French name of seagreen
+				var name = "vert d'eau <\"&amp;\">",
+					cell = document.createElement("td"),
+					color = new (ColorPalette._Color.extend({ palette: "7x10" }))("seagreen", 0, 0, name);
+				color.fillCell(cell, "blank.gif");
+
+				var img = cell.getElementsByTagName("img")[0];
+				doh.is(name, img.title, "title");
+				doh.is(name, img.alt, "alt");
+			});
+
+			doh.run();
+		});
+	</script>
+</head>
+<body class="claro">
+	<h1 class="testTitle">ColorPalette Automated (non-robot) tests</h1>
+</body>
+</html>

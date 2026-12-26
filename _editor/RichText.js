@@ -615,7 +615,8 @@ define([
 			var html = "<div id='dijitEditorBody' role='textbox' aria-multiline='true' " +
 					(title ? " aria-label='" + string.escape(title) + "'" : "") + "></div>";
 
-			var font = [ _cs.fontWeight, _cs.fontSize, _cs.fontFamily ].join(" ");
+			// This goes into a <style> element, where a font name containing "</style>" would end it.   "\3c " is a CSS escape.
+			var font = [ _cs.fontWeight, _cs.fontSize, _cs.fontFamily ].join(" ").replace(/</g, "\\3c ");
 
 			// line height is tricky - applying a units value will mess things up.
 			// if we can't get a non-units value, bail out.
