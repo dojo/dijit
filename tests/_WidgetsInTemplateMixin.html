@@ -497,6 +497,30 @@
 					doh.is(cw.fooNode.fooNode.innerHTML, "TestWidget", "sub widget contains right properties");
 				});
 
+				doh.register("variables in data-dojo-props", function(){
+					var MyWidget = declare([_WidgetBase, _TemplatedMixin, _WidgetsInTemplateMixin], {
+						text: "",
+						max: 7,
+						templateString: "<div><input data-dojo-type='dijit/form/TextBox' data-dojo-attach-point='box' " +
+							"data-dojo-props=\"value: '${text}', maxLength: ${max}, name: 'n'\"></div>"
+					});
+					array.forEach([
+						"plain",
+						"D'accord",
+						"say \"hi\"",
+						"C:\\new",
+						"two\nlines",
+						"&#39; &quot; <b>",
+						"', name: 'other"
+					], function(text){
+						var widget = new MyWidget({ text: text });
+						doh.is(text, widget.box.params.value, "value");
+						doh.is(7, widget.box.maxLength, "number for " + text);
+						doh.is("n", widget.box.name, "name for " + text);
+						widget.destroy();
+					});
+				});
+
 				doh.run();
 			});
 		</script>

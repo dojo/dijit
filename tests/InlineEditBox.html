@@ -29,6 +29,22 @@
 				}
 			]);
 
+			doh.register("button labels with quotes", function(){
+				var box = new InlineEditBox({
+					autoSave: false,
+					buttonSave: "D'accord",
+					buttonCancel: "\"Non\"",
+					value: "text"
+				}, document.body.appendChild(document.createElement("span")));
+				box.startup();
+				box.edit();
+
+				doh.is("D'accord", box.wrapperWidget.saveButton.get("label"), "save");
+				doh.is("\"Non\"", box.wrapperWidget.cancelButton.get("label"), "cancel");
+
+				box.cancel();
+			});
+
 			doh.run();
 		});
 	</script>
