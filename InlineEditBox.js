@@ -147,8 +147,10 @@ define([
 			this.saveButton.set("disabled", (this.getValue() == this._resetValue) || !this.enableSave());
 		},
 
-		destroy: function(){
-			this.editWidget.destroy(true); // let the parent wrapper widget clean up the DOM
+		destroy: function(/*Boolean*/ preserveDom){
+			// Don't call destroy(true) unless asked to: an Editor would put its content into the page,
+			// where event handlers in it would run.
+			this.editWidget.destroy(preserveDom);
 			this.inherited(arguments);
 		},
 
