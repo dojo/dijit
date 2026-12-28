@@ -3,11 +3,12 @@ define([
 	"dojo/i18n", // i18n.getLocalization
 	"dojo/_base/lang", // lang.hitch
 	"dojo/sniff", // has("chrome") has("opera")
+	"dojo/string", // string.escape
 	"../../focus", // focus.focus()
 	"../_Plugin",
 	"../../form/Button",
 	"dojo/i18n!../nls/commands"
-], function(declare, i18n, lang, has, focus, _Plugin, Button){
+], function(declare, i18n, lang, has, string, focus, _Plugin, Button){
 
 	// module:
 	//		dijit/_editor/plugins/Print
@@ -82,8 +83,12 @@ define([
 					// Also, can't use size 0x0, have to use 1x1
 					var edDoc = this.editor.document;
 					var content = this.editor.get("value");
+					var policy = this.editor.contentSecurityPolicy;
 					content = "<html><head><meta http-equiv='Content-Type' " +
-						"content='text/html; charset='UTF-8'></head><body>" +
+						"content='text/html; charset='UTF-8'>" +
+						// The editor's policy, so that printing doesn't run script that didn't run in the editor.
+						(policy ? "<meta http-equiv='Content-Security-Policy' content='" + string.escape(policy) + "'>" : "") +
+						"</head><body>" +
 						content + "</body></html>";
 					// No URL: the new window shows an empty about:blank document, while a javascript: URL
 					// is blocked on pages whose Content Security Policy doesn't allow inline script.
