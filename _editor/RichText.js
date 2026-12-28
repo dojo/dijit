@@ -1804,12 +1804,15 @@ define([
 			return htmlapi.getChildrenHtml(dom);
 		},
 
-		close: function(/*Boolean?*/ save){
+		close: function(/*Boolean?*/ save, /*Boolean?*/ discardContent){
 			// summary:
 			//		Kills the editor and optionally writes back the modified contents to the
 			//		element from which it originated.
 			// save:
 			//		Whether or not to save the changes. If false, the changes are discarded.
+			// discardContent:
+			//		If true, this.domNode is left empty instead of getting the content.  Used by destroy(),
+			//		when this.domNode is about to be removed.
 			// tags:
 			//		private
 
@@ -1866,7 +1869,7 @@ define([
 			}else{
 				// Note that this destroys the iframe.  Don't put the content into the page if destroy() is about to
 				// remove this.domNode: it would load images, and run event handlers that didn't run in the iframe.
-				domAttr.set(this.domNode, "innerHTML", this._discardContent ? "" : this.value);
+				domAttr.set(this.domNode, "innerHTML", discardContent ? "" : this.value);
 			}
 			delete this.iframe;
 
@@ -1889,8 +1892,7 @@ define([
 
 		destroy: function(/*Boolean*/ preserveDom){
 			if(!this.isClosed){
-				this._discardContent = !preserveDom;
-				this.close(false);
+				this.close(false, !preserveDom);
 			}
 			if(this._updateTimer){
 				this._updateTimer.remove();
