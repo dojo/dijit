@@ -8,11 +8,13 @@
 	<script type="text/javascript">
 		require([
 			"doh/runner",
+			"dijit/Editor",
 			"dijit/InlineEditBox",
 			"dijit/registry",
+			"dojo/dom-construct",
 			"dojo/parser",
 			"dojo/domReady!"
-		], function(doh, InlineEditBox, registry, parser){
+		], function(doh, Editor, InlineEditBox, registry, domConstruct, parser){
 
 			doh.register("parse", function parse(){
 				return parser.parse();
@@ -26,6 +28,33 @@
 					password.set("value", notExpected);
 
 					doh.isNot(notExpected, password.displayNode.innerHTML);
+				}
+			]);
+
+			doh.register("editor", [
+				{
+					name: "destroy() doesn't put the editor's content into the page",
+					timeout: 5000,
+					runTest: function(){
+						var d = new doh.Deferred(),
+							box = new InlineEditBox({ editor: Editor, autoSave: false, value: "text" },
+								domConstruct.create("div", null, document.body));
+						box.startup();
+						box.edit();
+
+						var editor = box.wrapperWidget.editWidget;
+						editor.onLoadDeferred.then(function(){
+							// In the iframe this is a different window, and the editor's policy blocks the handler.
+							window.contentScriptRan = false;
+							editor.set("value", '<img src="data:," alt="" onerror="window.contentScriptRan = true">');
+							box.destroy();
+							setTimeout(d.getTestCallback(function(){
+								doh.f(window.contentScriptRan, "event handler ran in the page");
+								doh.f(document.getElementById(editor.id), "editor's node is still in the page");
+							}), 500);
+						});
+						return d;
+					}
 				}
 			]);
 
