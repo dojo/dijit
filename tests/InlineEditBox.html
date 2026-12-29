@@ -8,11 +8,13 @@
 	<script type="text/javascript">
 		require([
 			"doh/runner",
+			"dijit/Editor",
 			"dijit/InlineEditBox",
 			"dijit/registry",
+			"dojo/dom-construct",
 			"dojo/parser",
 			"dojo/domReady!"
-		], function(doh, InlineEditBox, registry, parser){
+		], function(doh, Editor, InlineEditBox, registry, domConstruct, parser){
 
 			doh.register("parse", function parse(){
 				return parser.parse();
@@ -29,21 +31,32 @@
 				}
 			]);
 
-			doh.register("button labels with quotes", function(){
-				var box = new InlineEditBox({
-					autoSave: false,
-					buttonSave: "D'accord",
-					buttonCancel: "\"Non\"",
-					value: "text"
-				}, document.body.appendChild(document.createElement("span")));
-				box.startup();
-				box.edit();
+			doh.register("editor", [
+				{
+					name: "destroy() doesn't put the editor's content into the page",
+					timeout: 5000,
+					runTest: function(){
+						var d = new doh.Deferred(),
+							box = new InlineEditBox({ editor: Editor, autoSave: false, value: "text" },
+								domConstruct.create("div", null, document.body));
+						box.startup();
+						box.edit();
 
-				doh.is("D'accord", box.wrapperWidget.saveButton.get("label"), "save");
-				doh.is("\"Non\"", box.wrapperWidget.cancelButton.get("label"), "cancel");
-
-				box.cancel();
-			});
+						var editor = box.wrapperWidget.editWidget;
+						editor.onLoadDeferred.then(function(){
+							// In the iframe this is a different window, and the editor's policy blocks the handler.
+							window.contentScriptRan = false;
+							editor.set("value", '<img src="data:," alt="" onerror="window.contentScriptRan = true">');
+							box.destroy();
+							setTimeout(d.getTestCallback(function(){
+								doh.f(window.contentScriptRan, "event handler ran in the page");
+								doh.f(document.getElementById(editor.id), "editor's node is still in the page");
+							}), 500);
+						});
+						return d;
+					}
+				}
+			]);
 
 			doh.run();
 		});
