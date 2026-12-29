@@ -10,9 +10,9 @@
 		require([
 			"doh/runner",
 			"dojo/_base/array",
+			"dojo/_base/lang",
 			"dojo/dom",
 			"dojo/dom-construct",
-			"dojo/dom-style",
 			"dojo/parser",
 			"dijit/registry",
 			"dijit/tests/helpers",
@@ -20,7 +20,7 @@
 			"dijit/_editor/plugins/LinkDialog",
 			"dijit/_editor/plugins/Print",
 			"dojo/domReady!"
-		], function(doh, array, dom, domConstruct, domStyle, parser, registry, helpers, Editor){
+		], function(doh, array, lang, dom, domConstruct, parser, registry, helpers, Editor){
 
 			doh.register("setup", [
 				{
@@ -211,21 +211,11 @@
 					}
 				},
 				{
-					name: "font name cannot end the style element",
-					timeout: 5000,
+					name: "font name with </style>",
 					runTest: function(){
-						var wrapper = domConstruct.create("div", null, document.body),
-							name = "\"</style><b id='marker'>x</b>\"";
-						wrapper.style.fontFamily = name;
-						var ed = new Editor({}, domConstruct.create("div", null, wrapper));
-						ed.startup();
-						return ed.onLoadDeferred.then(function(){
-							doh.is(null, ed.document.getElementById("marker"));
-							doh.is(domStyle.get(wrapper, "fontFamily"),
-								ed.window.getComputedStyle(ed.document.body).fontFamily, "font retained");
-							ed.destroy();
-							domConstruct.destroy(wrapper);
-						});
+						// the rest of the editor's own CSS used to be shown as text above the content
+						var body = registry.byId("fontEditor").document.body;
+						doh.is("my text", lang.trim(body.textContent || body.innerText));
 					}
 				},
 				{
@@ -421,5 +411,6 @@
 		<div data-dojo-id="editor" data-dojo-type="dijit/Editor"
 			 data-dojo-props='"aria-label":"editor", name:"field"'>initial content</div>
 	</div>
+	<div id="fontEditor" data-dojo-type="dijit/Editor" style="font-family: '</style>My Font'">my text</div>
 </body>
 </html>

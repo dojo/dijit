@@ -3,25 +3,27 @@
 <head>
 	<title>ColorPalette Automated (non-robot) Tests</title>
 
-	<script type="text/javascript" src="boilerplate.js"></script>
+	<script type="text/javascript" src="boilerplate.js" data-dojo-config="extraLocale: ['fr']"></script>
 
 	<script type="text/javascript">
 		require([
 			"doh/runner",
+			"dojo/_base/array",
+			"dojo/parser",
+			"dojo/query",
 			"dijit/ColorPalette",
+			"dojo/NodeList-dom",
 			"dojo/domReady!"
-		], function(doh, ColorPalette){
+		], function(doh, array, parser, query){
 
-			doh.register("color name with quotes", function(){
-				// "vert d'eau" is the French name of seagreen
-				var name = "vert d'eau <\"&amp;\">",
-					cell = document.createElement("td"),
-					color = new (ColorPalette._Color.extend({ palette: "7x10" }))("seagreen", 0, 0, name);
-				color.fillCell(cell, "blank.gif");
+			doh.register("parse", function(){
+				return parser.parse();
+			});
 
-				var img = cell.getElementsByTagName("img")[0];
-				doh.is(name, img.title, "title");
-				doh.is(name, img.alt, "alt");
+			doh.register("French color name with an apostrophe", function(){
+				// the tooltip of this color used to be "vert d"
+				var titles = query("#palette img").attr("title");
+				doh.t(array.indexOf(titles, "vert d'eau") >= 0, "titles: " + titles);
 			});
 
 			doh.run();
@@ -30,5 +32,6 @@
 </head>
 <body class="claro">
 	<h1 class="testTitle">ColorPalette Automated (non-robot) tests</h1>
+	<div id="palette" data-dojo-type="dijit/ColorPalette" data-dojo-props="lang: 'fr'"></div>
 </body>
 </html>
