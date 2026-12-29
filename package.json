@@ -27,6 +27,6 @@
 		"build:css": "cd themes/claro && node compile.js"
 	},
 	"devDependencies": {
-		"less": "^1.7.5"
+		"less": "^4.9.1"
 	}
 }
