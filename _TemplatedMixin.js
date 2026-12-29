@@ -22,6 +22,10 @@ define([
 		//
 		//		Don't put style attributes in it, because a Content Security Policy without 'unsafe-inline' in
 		//		style-src blocks them.   Use CSS classes, or set the style of the node in buildRendering().
+		//
+		//		${foo} is replaced by the value of this.foo, escaped for HTML.   In data-dojo-props it's also escaped for a
+		//		JavaScript string, so put quotes around it if it can be a string, ex: data-dojo-props="label: '${foo}'".
+		//		${!foo} is inserted without escaping.
 		templateString: null,
 
 		// templatePath: [protected deprecated] String
@@ -53,6 +57,13 @@ define([
 			// tags:
 			//		private
 			var className = this.declaredClass, _this = this;
+
+			// The browser undoes the HTML escaping of data-dojo-props before the parser evaluates it as JavaScript.
+			// So escape these values for JavaScript first, or a quote would end the string that it's in.
+			tmpl = tmpl.replace(/\sdata-dojo-props\s*=\s*("[^"]*"|'[^']*')/gi, function(attr){
+				return attr.replace(/\$\{([^\s:!}]+)\}/g, "${$1:_escapeString}");
+			});
+
 			// Cache contains a string because we need to do property replacement
 			// do the property replacement
 			return string.substitute(tmpl, this, function(value, key){
@@ -64,6 +75,16 @@ define([
 				// in case a user wishes to insert unescaped markup, e.g. ${!foo}
 				return key.charAt(0) == "!" ? value : this._escapeValue("" + value);
 			}, this);
+		},
+
+		_escapeString: function(/*anything*/ val){
+			// summary:
+			//		Escape a value to be inserted into a JavaScript (or JSON5) string
+			// tags:
+			//		private
+			return val == null ? val : ("" + val).replace(/[\\'"`$\r\n\u2028\u2029]/g, function(ch){
+				return "\\u" + ("000" + ch.charCodeAt(0).toString(16)).slice(-4);
+			});
 		},
 
 		_escapeValue: function(/*String*/ val){

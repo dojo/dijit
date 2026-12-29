@@ -178,6 +178,19 @@
 					var widget = new MyWidget({name: "length"});
 					doh.isNot(undefined, widget.focusNode, "focusNode");
 					doh.isNot(undefined, widget.spanNode, "spanNode");
+				},
+
+				// data-dojo-props is evaluated as JavaScript, the rest of the template isn't
+				function dataDojoProps(){
+					var MyWidget = declare([_WidgetBase, _TemplatedMixin], {
+						label: "D'accord",
+						disabled: false,
+						templateString: "<div title=\"${label}\" data-dojo-props=\"label: '${label}', disabled: ${disabled}\">${label}</div>"
+					});
+					var node = new MyWidget().domNode;
+					doh.is("label: 'D\\u0027accord', disabled: false", node.getAttribute("data-dojo-props"));
+					doh.is("D'accord", node.title);
+					doh.is("D'accord", node.innerHTML);
 				}
 			]);
 
