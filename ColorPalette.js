@@ -150,6 +150,8 @@ define([
 				left: this._col * -20 - 5,
 				top: this._row * -20 - 5,
 				size: this.palette == "7x10" ? "height: 145px; width: 206px" : "height: 64px; width: 86px"
+			}, function(value){
+				return value == null ? value : string.escape("" + value);
 			});
 
 			domConstruct.place(html, cell);

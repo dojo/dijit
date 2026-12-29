@@ -43,6 +43,7 @@ define(["doh/main", "require", "dojo/sniff"], function(doh, require, has){
 		doh.register("robot.InlineEditBox", require.toUrl("./robot/InlineEditBox.html"), 999999);
 	}
 
+	doh.register("ColorPalette", require.toUrl("./ColorPalette.html"), 999999);
 	if(test_robot){
 		doh.register("robot.ColorPalette", require.toUrl("./robot/ColorPalette.html"), 999999);
 	}
