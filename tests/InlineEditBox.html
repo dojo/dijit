@@ -31,6 +31,13 @@
 				}
 			]);
 
+			doh.register("button label with an apostrophe", function(){
+				var box = registry.byId("french");
+				box.edit();
+				doh.is("D'accord", box.wrapperWidget.saveButton.get("label"));
+				box.cancel();
+			});
+
 			doh.register("editor", [
 				{
 					name: "destroy() doesn't put the editor's content into the page",
@@ -67,6 +74,8 @@
 	<input id="password" data-dojo-type="dijit/InlineEditBox"
 		type="password"
 		>
+	<span id="french" data-dojo-type="dijit/InlineEditBox"
+		data-dojo-props="autoSave: false, buttonSave: 'D\'accord', buttonCancel: 'Annuler'">Bonjour</span>
 
 	</div>
 </body>
