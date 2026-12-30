@@ -29,11 +29,11 @@
 .claro .dijitTabContainerBottom-dijitContentPane,
 .claro .dijitTabContainerRight-dijitContentPane,
 .claro .dijitAccordionContainer-dijitContentPane {
-  background-color: #ffffff;
+  background-color: #fff;
   padding: 8px;
 }
 .claro .dijitSplitContainer-dijitContentPane,
 .claro .dijitBorderContainer-dijitContentPane {
-  background-color: #ffffff;
+  background-color: #fff;
   padding: 8px;
 }

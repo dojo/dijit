@@ -8,9 +8,7 @@ var fs = require('fs'),		// file system access
 	less = require('less');	// less processor
 
 var options = {
-	compress: false,
-	optimization: 1,
-	silent: false
+	compress: false
 };
 
 var allFiles = [].concat(
@@ -28,25 +26,15 @@ lessFiles.forEach(function(fname){
 			process.exit(1);
 		}
 
-		new(less.Parser)({
+		less.render(data, {
 			paths: [path.dirname(fname)],
-			optimization: options.optimization,
+			compress: options.compress,
 			filename: fname
-		}).parse(data, function(err, tree){
-			if(err){
-				less.writeError(err, options);
-				process.exit(1);
-			}else{
-				try{
-					var css = tree.toCSS({ compress: options.compress }),
-						outputFname = fname.replace('.less', '.css');
-					var fd = fs.openSync(outputFname, "w");
-					fs.writeSync(fd, css, 0, "utf8");
-				}catch(e){
-					less.writeError(e, options);
-					process.exit(2);
-				}
-			}
+		}).then(function(output){
+			fs.writeFileSync(fname.replace('.less', '.css'), output.css, "utf8");
+		}, function(err){
+			console.error("lessc: " + err.message);
+			process.exit(1);
 		});
 	});
 });

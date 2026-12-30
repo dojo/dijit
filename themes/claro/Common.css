@@ -38,7 +38,7 @@
   background-image: linear-gradient(rgba(255, 255, 255, 0.7) 0%, rgba(255, 255, 255, 0) 100%);
   padding: 1px;
   border: solid 1px #759dc0;
-  color: #000000;
+  color: #000;
 }
 .claro .dojoDndItemAnchor,
 .claro .dojoDndItemSelected {
@@ -51,7 +51,7 @@
   background-image: linear-gradient(rgba(255, 255, 255, 0.7) 0%, rgba(255, 255, 255, 0) 100%);
   padding: 1px;
   border: solid 1px #759dc0;
-  color: #000000;
+  color: #000;
 }
 .claro .dojoDndItemBefore,
 .claro .dojoDndItemAfter {
@@ -60,7 +60,7 @@
 .claro table.dojoDndAvatar {
   border: 1px solid #b5bcc7;
   border-collapse: collapse;
-  background-color: #ffffff;
+  background-color: #fff;
   -webkit-box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
   -moz-box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);

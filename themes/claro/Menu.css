@@ -42,11 +42,11 @@ There are three areas of styling for the Menu:
   background-image: linear-gradient(rgba(255, 255, 255, 0.7) 0%, rgba(255, 255, 255, 0) 100%);
 }
 .claro .dijitMenu {
-  background-color: #ffffff;
+  background-color: #fff;
   border: 1px solid #759dc0;
 }
 .claro .dijitMenuItem {
-  color: #000000;
+  color: #000;
 }
 .claro .dijitMenuBar .dijitMenuItem {
   padding: 6px 10px 7px;
@@ -68,7 +68,7 @@ There are three areas of styling for the Menu:
   padding: 2px;
   border-width: 1px 0 1px 0;
   border-style: solid;
-  border-color: #ffffff;
+  border-color: #fff;
 }
 /* hover over a MenuItem or MenuBarItem */
 .claro .dijitMenu .dijitMenuItemHover td,
@@ -156,7 +156,7 @@ There are three areas of styling for the Menu:
 }
 .claro .dijitMenu .dijitMenuItemSelected td,
 .claro .dijitComboBoxMenu .dijitMenuItemSelected {
-  color: #000000;
+  color: #000;
   border-color: #759dc0;
   background-color: #abd6ff;
 }

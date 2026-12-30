@@ -48,7 +48,7 @@
  */
 /*** some common features ***/
 .claro .dijitTabPaneWrapper {
-  background: #ffffff;
+  background: #fff;
 }
 .claro .dijitTabPaneWrapper,
 .claro .dijitTabContainerTop-tabs,
@@ -92,12 +92,12 @@
   -webkit-transition-duration: 0.25s;
   -moz-transition-duration: 0.25s;
   transition-duration: 0.25s;
-  color: #000000;
+  color: #000;
 }
 .claro .dijitTabActive {
   border-color: #759dc0;
   background-color: #7dbdfa;
-  color: #000000;
+  color: #000;
   -webkit-transition-duration: 0.1s;
   -moz-transition-duration: 0.1s;
   transition-duration: 0.1s;
@@ -105,7 +105,7 @@
 .claro .dijitTabChecked {
   border-color: #b5bcc7;
   background-color: #cfe5fa;
-  color: #000000;
+  color: #000;
 }
 .claro .dijitTabDisabled {
   background-color: #d3d3d3;

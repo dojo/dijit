@@ -64,7 +64,7 @@
   border-color: #d3d3d3;
 }
 .claro .dijitRuleLabelsContainer {
-  color: #000000;
+  color: #000;
 }
 /* Horizontal Slider */
 .claro .dijitRuleLabelsContainerH {
@@ -82,7 +82,7 @@
 .claro .dijitSlider .dijitSliderRemainingBarH,
 .claro .dijitSlider .dijitSliderRightBumper {
   border-color: #b5bcc7;
-  background-color: #ffffff;
+  background-color: #fff;
 }
 .claro .dijitSliderRightBumper {
   border-right: solid 1px #b5bcc7;
@@ -97,7 +97,7 @@
 }
 .claro .dijitSliderHover .dijitSliderRemainingBarH,
 .claro .dijitSliderHover .dijitSliderRightBumper {
-  background-color: #ffffff;
+  background-color: #fff;
   border-color: #759dc0;
 }
 .claro .dijitSliderFocused .dijitSliderProgressBarH,
@@ -110,7 +110,7 @@
 }
 .claro .dijitSliderFocused .dijitSliderRemainingBarH,
 .claro .dijitSliderFocused .dijitSliderRightBumper {
-  background-color: #ffffff;
+  background-color: #fff;
   border-color: #759dc0;
   -webkit-box-shadow: inset 0px 1px 1px rgba(0, 0, 0, 0.2);
   -moz-box-shadow: inset 0px 1px 1px rgba(0, 0, 0, 0.2);
@@ -142,7 +142,7 @@
 .claro .dijitSlider .dijitSliderRemainingBarV,
 .claro .dijitSlider .dijitSliderTopBumper {
   border-color: #b5bcc7;
-  background-color: #ffffff;
+  background-color: #fff;
 }
 .claro .dijitSliderBottomBumper {
   border-bottom: solid 1px #b5bcc7;
@@ -157,7 +157,7 @@
 }
 .claro .dijitSliderHover .dijitSliderRemainingBarV,
 .claro .dijitSliderHover .dijitSliderTopBumper {
-  background-color: #ffffff;
+  background-color: #fff;
   border-color: #759dc0;
 }
 .claro .dijitSliderFocused .dijitSliderProgressBarV,
@@ -170,7 +170,7 @@
 }
 .claro .dijitSliderFocused .dijitSliderRemainingBarV,
 .claro .dijitSliderFocused .dijitSliderTopBumper {
-  background-color: #ffffff;
+  background-color: #fff;
   border-color: #759dc0;
   -webkit-box-shadow: inset 1px 0px 1px rgba(0, 0, 0, 0.2);
   -moz-box-shadow: inset 1px 0px 1px rgba(0, 0, 0, 0.2);
@@ -273,7 +273,7 @@
 .claro .dijitSliderHover .dijitSliderIncrementIconV {
   /* dijitSliderActive should be treated as dijitSliderHover since "clicking the slider" has no meaning */
   border: solid 1px #759dc0;
-  background-color: #ffffff;
+  background-color: #fff;
 }
 .claro .dijitSliderDecrementIconH {
   background-position: -357px 50%;

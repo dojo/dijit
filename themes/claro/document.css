@@ -1,8 +1,8 @@
-@import url("../../../dojo/resources/dojo.css");
 /* ======= Styling for the document itself (overriding dojo.css) ======== */
+@import url("../../../dojo/resources/dojo.css");
 .claro {
   font-family: Verdana, Arial, Helvetica, sans-serif;
-  font-size: .688em;
+  font-size: 0.688em;
   color: #131313;
 }
 /* Headings */
@@ -14,7 +14,7 @@
   font-size: 1.364em;
   line-height: 1.455em;
   margin-top: 1em;
-  margin-bottom: 0.60em;
+  margin-bottom: 0.6em;
   font-weight: normal;
 }
 .claro h3,

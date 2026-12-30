@@ -37,7 +37,7 @@
 .claro .dijitTitlePaneTitleOpen,
 .claro .dijitTitlePaneTitleFixedOpen {
   background-color: #cfe5fa;
-  color: #000000;
+  color: #000;
 }
 .claro .dijitTitlePaneTitleHover {
   background-color: #abd6ff;
@@ -73,7 +73,7 @@
   background-position: -14px 0;
 }
 .claro .dijitTitlePaneContentOuter {
-  background: #ffffff;
+  background: #fff;
   border: 1px solid #b5bcc7;
   border-top: none;
 }

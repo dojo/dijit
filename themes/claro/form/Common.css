@@ -3,7 +3,7 @@
 /* 'dijitTextBox' refers to 'dijit(TextBox|DateTextBox|CurrencyTextBox|...)' */
 .claro .dijitTextBox,
 .claro .dijitInputInner {
-  color: #000000;
+  color: #000;
 }
 .claro .dijitValidationTextBoxError .dijitValidationContainer {
   background-color: #d46464;
@@ -53,7 +53,7 @@
 }
 .claro .dijitSelect,
 .claro .dijitTextBox {
-  background-color: #ffffff;
+  background-color: #fff;
 }
 /* hover */
 .claro .dijitSelectHover,
@@ -90,14 +90,14 @@
   transition-duration: 0.1s;
 }
 .claro .dijitTextBoxFocused {
-  background-color: #ffffff;
+  background-color: #fff;
   background-image: -moz-linear-gradient(rgba(127, 127, 127, 0.2) 0%, rgba(127, 127, 127, 0) 2px);
   background-image: -webkit-linear-gradient(rgba(127, 127, 127, 0.2) 0%, rgba(127, 127, 127, 0) 2px);
   background-image: -o-linear-gradient(rgba(127, 127, 127, 0.2) 0%, rgba(127, 127, 127, 0) 2px);
   background-image: linear-gradient(rgba(127, 127, 127, 0.2) 0%, rgba(127, 127, 127, 0) 2px);
 }
 .claro .dijitTextBoxFocused .dijitInputContainer {
-  background: #ffffff;
+  background: #fff;
 }
 .claro .dijitSelectErrorFocused,
 .claro .dijitSelectErrorFocused .dijitButtonContents,
@@ -142,7 +142,7 @@
   width: 16px;
 }
 .claro .dijitComboBox .dijitArrowButtonInner {
-  border: 1px solid #ffffff;
+  border: 1px solid #fff;
 }
 .claro .dijitToolbar .dijitComboBox .dijitArrowButtonInner {
   border: none;

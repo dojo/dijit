@@ -22,7 +22,7 @@
  */
 .claro .dijitColorPalette {
   border: 1px solid #b5bcc7;
-  background: #ffffff;
+  background: #fff;
   -moz-border-radius: 0;
   border-radius: 0;
 }
@@ -33,9 +33,9 @@
   border: 1px solid #d3d3d3;
 }
 .claro .dijitColorPalette .dijitPaletteCell:hover .dijitPaletteImg {
-  border: 1px solid #000000;
+  border: 1px solid #000;
 }
 .claro .dijitColorPalette .dijitPaletteCell:active .dijitPaletteImg,
 .claro .dijitColorPalette .dijitPaletteTable .dijitPaletteCellSelected .dijitPaletteImg {
-  border: 2px solid #000000;
+  border: 2px solid #000;
 }

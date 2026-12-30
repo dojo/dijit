@@ -62,7 +62,7 @@
   /* this extends the blue trim styling of the title bar to wrapping around the node.
 	 * done by setting margin
 	 */
-  background-color: #ffffff;
+  background-color: #fff;
   border: 1px solid #759dc0;
   margin: 0 2px 2px;
 }
@@ -79,7 +79,7 @@
   transition-duration: 0.2s;
 }
 .claro .dijitAccordionInnerContainerHover .dijitAccordionTitle {
-  color: #000000;
+  color: #000;
 }
 /* Active state for closed pane */
 .claro .dijitAccordionInnerContainerActive {
@@ -96,7 +96,7 @@
   background-image: -webkit-linear-gradient(rgba(190, 190, 190, 0.98) 0px, rgba(255, 255, 255, 0.65) 3px, rgba(255, 255, 255, 0) 100%);
   background-image: -o-linear-gradient(rgba(190, 190, 190, 0.98) 0px, rgba(255, 255, 255, 0.65) 3px, rgba(255, 255, 255, 0) 100%);
   background-image: linear-gradient(rgba(190, 190, 190, 0.98) 0px, rgba(255, 255, 255, 0.65) 3px, rgba(255, 255, 255, 0) 100%);
-  color: #000000;
+  color: #000;
 }
 /* Open (a.k.a. selected) pane */
 .claro .dijitAccordionInnerContainerSelected {
@@ -104,7 +104,7 @@
   background-color: #cfe5fa;
 }
 .claro .dijitAccordionInnerContainerSelected .dijitAccordionTitle {
-  color: #000000;
+  color: #000;
   background-image: url("../images/standardGradient.png");
   background-repeat: repeat-x;
   background-image: -moz-linear-gradient(rgba(255, 255, 255, 0.7) 0%, rgba(255, 255, 255, 0) 100%);

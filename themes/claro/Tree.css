@@ -43,7 +43,7 @@
   background-position: 0 0;
   background-repeat: repeat-x;
   border: solid 0 transparent;
-  color: #000000;
+  color: #000;
   -webkit-transition-property: background-color, border-color;
   -moz-transition-property: background-color, border-color;
   transition-property: background-color, border-color;
@@ -65,7 +65,7 @@
   padding: 3px 0 1px;
   border-color: #759dc0;
   border-width: 1px 0;
-  color: #000000;
+  color: #000;
 }
 .claro .dijitTreeRowHover {
   background-color: #abd6ff;
@@ -78,7 +78,7 @@
   padding: 3px 0 1px;
   border-color: #759dc0;
   border-width: 1px 0;
-  color: #000000;
+  color: #000;
   -webkit-transition-duration: 0.25s;
   -moz-transition-duration: 0.25s;
   transition-duration: 0.25s;
@@ -94,7 +94,7 @@
   padding: 3px 0 1px;
   border-color: #759dc0;
   border-width: 1px 0;
-  color: #000000;
+  color: #000;
 }
 .claro .dijitTreeRowFocused {
   background-repeat: repeat;

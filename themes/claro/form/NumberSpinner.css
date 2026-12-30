@@ -51,7 +51,7 @@
 }
 /* up & down button icons */
 .claro .dijitSpinner .dijitArrowButtonInner {
-  border: solid 1px #ffffff;
+  border: solid 1px #fff;
   border-bottom-width: 0;
   /* 2 top borders = 1 top+bottom border in ComboBox */
   background-image: url("../form/images/commonFormArrows.png");
@@ -98,7 +98,7 @@
   background-position: -69px;
 }
 .claro .dijitSpinnerFocused {
-  background-color: #ffffff;
+  background-color: #fff;
   background-image: none;
 }
 /* mouse down status */

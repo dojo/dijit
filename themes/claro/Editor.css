@@ -18,13 +18,13 @@
   padding: 3px 3px 1px 10px;
 }
 .claro .dijitEditorIFrame {
-  background-color: #ffffff;
+  background-color: #fff;
 }
 .claro .dijitEditor {
   border: 1px solid #b5bcc7;
 }
 .claro .dijitEditor .dijitEditorIFrameContainer {
-  background-color: #ffffff;
+  background-color: #fff;
   background-repeat: repeat-x;
 }
 .claro .dijitEditorHover .dijitEditorIFrameContainer,
@@ -33,7 +33,7 @@
 }
 .claro .dijitEditorFocused .dijitEditorIFrameContainer,
 .claro .dijitEditorFocused .dijitEditorIFrameContainer .dijitEditorIFrame {
-  background-color: #ffffff;
+  background-color: #fff;
 }
 .claro .dijitEditorHover .dijitEditorIFrameContainer,
 .claro .dijitEditorFocused .dijitEditorIFrameContainer {

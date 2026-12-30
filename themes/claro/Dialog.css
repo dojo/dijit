@@ -35,7 +35,7 @@
   box-shadow: 0 1px 5px rgba(0, 0, 0, 0.25);
 }
 .claro .dijitDialogPaneContent {
-  background: #ffffff repeat-x top left;
+  background: #fff repeat-x top left;
   border-top: 1px solid #759dc0;
   padding: 10px 8px;
   position: relative;
@@ -71,7 +71,7 @@
 }
 .claro .dijitDialogTitleBar {
   /* outer container for the titlebar of the dialog */
-  border: 1px solid #ffffff;
+  border: 1px solid #fff;
   border-top: none;
   background-color: #abd6ff;
   background-image: url("images/standardGradient.png");
@@ -86,7 +86,7 @@
   /* typography and styling of the dialog title */
   padding: 0 1px;
   font-size: 1.091em;
-  color: #000000;
+  color: #000;
 }
 .claro .dijitDialogCloseIcon {
   /* the default close icon for the dialog */
@@ -124,11 +124,11 @@
 }
 .claro .dijitTooltipContainer {
   /* the part with the text */
-  background-color: #ffffff;
-  background-image: -moz-linear-gradient(bottom, rgba(207, 229, 250, 0.1) 0px, #ffffff 10px);
-  background-image: -webkit-linear-gradient(bottom, rgba(207, 229, 250, 0.1) 0px, #ffffff 10px);
-  background-image: -o-linear-gradient(bottom, rgba(207, 229, 250, 0.1) 0px, #ffffff 10px);
-  background-image: linear-gradient(bottom, rgba(207, 229, 250, 0.1) 0px, #ffffff 10px);
+  background-color: #fff;
+  background-image: -moz-linear-gradient(bottom, rgba(207, 229, 250, 0.1) 0px, #fff 10px);
+  background-image: -webkit-linear-gradient(bottom, rgba(207, 229, 250, 0.1) 0px, #fff 10px);
+  background-image: -o-linear-gradient(bottom, rgba(207, 229, 250, 0.1) 0px, #fff 10px);
+  background-image: linear-gradient(bottom, rgba(207, 229, 250, 0.1) 0px, #fff 10px);
   background-position: bottom;
   border: 1px solid #759dc0;
   padding: 6px 8px;
@@ -138,7 +138,7 @@
   -moz-box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
   font-size: 1em;
-  color: #000000;
+  color: #000;
 }
 .claro .dijitTooltipConnector {
   /* the arrow piece */
@@ -193,5 +193,5 @@
   height: 14px;
 }
 .claro .dijitDialogUnderlay {
-  background: #ffffff;
+  background: #fff;
 }
