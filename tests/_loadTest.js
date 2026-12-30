@@ -17,6 +17,12 @@ while(script){
 if(!file && window.location.href.search(/[?&]file[=]/i) > 0){
 	file = window.location.href.replace(/.*[?&]file=(([^&?]*)).*/i, "$2");
 }
+// The file is written to this page, so it must not come from another host.
+var link = document.createElement("a");
+link.href = file;
+if(link.protocol != window.location.protocol || link.host != window.location.host){
+	throw new Error("Unsupported URL");
+}
 var readFile = function(file){
 	var xhr = null;
 	try{
