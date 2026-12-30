@@ -464,8 +464,7 @@ define([
 				return html;
 			}
 
-			var container = document.implementation.createHTMLDocument("").body,
-				plugin = this, changed = false, filtered, passes = 0;
+			var plugin = this, container, changed = false, filtered, passes = 0;
 
 			function get(node, name){
 				if(!(node instanceof HTMLFormElement)){
@@ -518,7 +517,7 @@ define([
 			// it was serialized once.  Repeat until parsing the result gives the same markup again, because the
 			// editor also parses it.
 			while(passes++ < 10){
-				domAttr.set(container, "innerHTML", html);
+				container = domConstruct.parseHtml(html);
 				changed = false;
 				walk(container);
 
